@@ -90,6 +90,42 @@ import {
   EXTRA_BATCH7_CURRENT_AFFAIRS_QUESTIONS,
   EXTRA_BATCH7_NTC_TECH_QUESTIONS,
 } from './quiz/extraBatch7CurrentAffairsAndNtc';
+import {
+  EXTRA_BATCH8_LANGUAGE_QUESTIONS,
+  EXTRA_BATCH8_NEPAL_PARICHAYA_QUESTIONS,
+} from './quiz/extraBatch8LanguageAndParichaya';
+import {
+  EXTRA_BATCH8_LAWS_QUESTIONS,
+  EXTRA_BATCH8_PLANNING_AND_IQ_QUESTIONS,
+} from './quiz/extraBatch8LawsAndPlanning';
+import {
+  EXTRA_BATCH8_CURRENT_AFFAIRS_QUESTIONS,
+  EXTRA_BATCH8_NTC_TECH_QUESTIONS,
+} from './quiz/extraBatch8CurrentAffairsAndNtc';
+import {
+  EXTRA_BATCH9_LANGUAGE_QUESTIONS,
+  EXTRA_BATCH9_NEPAL_PARICHAYA_QUESTIONS,
+} from './quiz/extraBatch9LanguageAndParichaya';
+import {
+  EXTRA_BATCH9_LAWS_QUESTIONS,
+  EXTRA_BATCH9_PLANNING_AND_IQ_QUESTIONS,
+} from './quiz/extraBatch9LawsAndPlanning';
+import {
+  EXTRA_BATCH9_CURRENT_AFFAIRS_QUESTIONS,
+  EXTRA_BATCH9_NTC_TECH_QUESTIONS,
+} from './quiz/extraBatch9CurrentAffairsAndNtc';
+import {
+  EXTRA_BATCH10_LANGUAGE_QUESTIONS,
+  EXTRA_BATCH10_NEPAL_PARICHAYA_QUESTIONS,
+} from './quiz/extraBatch10LanguageAndParichaya';
+import {
+  EXTRA_BATCH10_LAWS_QUESTIONS,
+  EXTRA_BATCH10_PLANNING_AND_IQ_QUESTIONS,
+} from './quiz/extraBatch10LawsAndPlanning';
+import {
+  EXTRA_BATCH10_CURRENT_AFFAIRS_QUESTIONS,
+  EXTRA_BATCH10_NTC_TECH_QUESTIONS,
+} from './quiz/extraBatch10CurrentAffairsAndNtc';
 
 export type {
   QuizDeck,
@@ -5026,6 +5062,9 @@ export const ALL_QUIZ_QUESTIONS: QuizQuestion[] = [
   ...EXTRA_BATCH5_LANGUAGE_QUESTIONS,
   ...EXTRA_BATCH6_LANGUAGE_QUESTIONS,
   ...EXTRA_BATCH7_LANGUAGE_QUESTIONS,
+  ...EXTRA_BATCH8_LANGUAGE_QUESTIONS,
+  ...EXTRA_BATCH9_LANGUAGE_QUESTIONS,
+  ...EXTRA_BATCH10_LANGUAGE_QUESTIONS,
   ...NEPAL_PARICHAYA_QUESTIONS,
   ...EXTRA_NEPAL_PARICHAYA_QUESTIONS,
   ...EXTRA_BATCH2_NEPAL_PARICHAYA_QUESTIONS,
@@ -5034,6 +5073,9 @@ export const ALL_QUIZ_QUESTIONS: QuizQuestion[] = [
   ...EXTRA_BATCH5_NEPAL_PARICHAYA_QUESTIONS,
   ...EXTRA_BATCH6_NEPAL_PARICHAYA_QUESTIONS,
   ...EXTRA_BATCH7_NEPAL_PARICHAYA_QUESTIONS,
+  ...EXTRA_BATCH8_NEPAL_PARICHAYA_QUESTIONS,
+  ...EXTRA_BATCH9_NEPAL_PARICHAYA_QUESTIONS,
+  ...EXTRA_BATCH10_NEPAL_PARICHAYA_QUESTIONS,
   ...LAWS_AND_CONSTITUTION_QUESTIONS,
   ...EXTRA_LAWS_AND_CONSTITUTION_QUESTIONS,
   ...EXTRA_BATCH2_LAWS_QUESTIONS,
@@ -5042,6 +5084,9 @@ export const ALL_QUIZ_QUESTIONS: QuizQuestion[] = [
   ...EXTRA_BATCH5_LAWS_QUESTIONS,
   ...EXTRA_BATCH6_LAWS_QUESTIONS,
   ...EXTRA_BATCH7_LAWS_QUESTIONS,
+  ...EXTRA_BATCH8_LAWS_QUESTIONS,
+  ...EXTRA_BATCH9_LAWS_QUESTIONS,
+  ...EXTRA_BATCH10_LAWS_QUESTIONS,
   ...PSC_AND_PLANNING_QUESTIONS,
   ...EXTRA_PSC_PLANNING_AND_IQ_QUESTIONS,
   ...EXTRA_BATCH2_PLANNING_AND_IQ_QUESTIONS,
@@ -5050,6 +5095,9 @@ export const ALL_QUIZ_QUESTIONS: QuizQuestion[] = [
   ...EXTRA_BATCH5_PLANNING_AND_IQ_QUESTIONS,
   ...EXTRA_BATCH6_PLANNING_AND_IQ_QUESTIONS,
   ...EXTRA_BATCH7_PLANNING_AND_IQ_QUESTIONS,
+  ...EXTRA_BATCH8_PLANNING_AND_IQ_QUESTIONS,
+  ...EXTRA_BATCH9_PLANNING_AND_IQ_QUESTIONS,
+  ...EXTRA_BATCH10_PLANNING_AND_IQ_QUESTIONS,
   ...COMPREHENSIVE_EXTRA_QUESTIONS,
   ...CURRENT_AFFAIRS_QUESTIONS,
   ...EXTRA_CURRENT_AFFAIRS_QUESTIONS,
@@ -5059,6 +5107,9 @@ export const ALL_QUIZ_QUESTIONS: QuizQuestion[] = [
   ...EXTRA_BATCH5_CURRENT_AFFAIRS_QUESTIONS,
   ...EXTRA_BATCH6_CURRENT_AFFAIRS_QUESTIONS,
   ...EXTRA_BATCH7_CURRENT_AFFAIRS_QUESTIONS,
+  ...EXTRA_BATCH8_CURRENT_AFFAIRS_QUESTIONS,
+  ...EXTRA_BATCH9_CURRENT_AFFAIRS_QUESTIONS,
+  ...EXTRA_BATCH10_CURRENT_AFFAIRS_QUESTIONS,
   ...NTC_TECH_QUESTIONS,
   ...EXTRA_NTC_TECH_QUESTIONS,
   ...EXTRA_BATCH2_NTC_TECH_QUESTIONS,
@@ -5067,6 +5118,9 @@ export const ALL_QUIZ_QUESTIONS: QuizQuestion[] = [
   ...EXTRA_BATCH5_NTC_TECH_QUESTIONS,
   ...EXTRA_BATCH6_NTC_TECH_QUESTIONS,
   ...EXTRA_BATCH7_NTC_TECH_QUESTIONS,
+  ...EXTRA_BATCH8_NTC_TECH_QUESTIONS,
+  ...EXTRA_BATCH9_NTC_TECH_QUESTIONS,
+  ...EXTRA_BATCH10_NTC_TECH_QUESTIONS,
 ];
 
 export const QUIZ_DECKS: QuizDeck[] = [
@@ -5112,7 +5166,7 @@ export const QUIZ_DECKS: QuizDeck[] = [
   {
     id: 'current-affairs',
     title: 'Current Affairs & Samasamayik (समसामयिक)',
-    subtitle: '121 Questions · 121-Minute Reverse Countdown',
+    subtitle: '180 Questions · 180-Minute Reverse Countdown',
     description:
       'High-yield daily, weekly, and monthly Lok Sewa Current Affairs MCQs covering Economic Survey, Federal Budget, NRB Monetary Policy, 16th Plan, LDC 2026 Graduation, NLSS-IV Poverty, OAG 63rd & CIAA 35th Reports, COP29, and Foreign Diplomacy.',
     questions: [
@@ -5124,14 +5178,17 @@ export const QUIZ_DECKS: QuizDeck[] = [
       ...EXTRA_BATCH5_CURRENT_AFFAIRS_QUESTIONS,
       ...EXTRA_BATCH6_CURRENT_AFFAIRS_QUESTIONS,
       ...EXTRA_BATCH7_CURRENT_AFFAIRS_QUESTIONS,
+      ...EXTRA_BATCH8_CURRENT_AFFAIRS_QUESTIONS,
+      ...EXTRA_BATCH9_CURRENT_AFFAIRS_QUESTIONS,
+      ...EXTRA_BATCH10_CURRENT_AFFAIRS_QUESTIONS,
     ],
   },
   {
     id: 'language-and-writing',
     title: 'Language & Official Writing (नेपाली र English)',
-    subtitle: '120 Questions · 120-Minute Reverse Countdown',
+    subtitle: '180 Questions · 180-Minute Reverse Countdown',
     description:
-      'Practice Nepali administrative writing (प्रशासनिक लेखन, टिप्पणी, परिपत्र, प्रतिवेदन, संक्षेपीकरण, व्याकरण) and PSC Section Officer English Competence under a strict 120:00 reverse timer.',
+      'Practice Nepali administrative writing (प्रशासनिक लेखन, टिप्पणी, परिपत्र, प्रतिवेदन, संक्षेपीकरण, व्याकरण) and PSC Section Officer English Competence under a strict 180:00 reverse timer.',
     questions: [
       ...LANGUAGE_AND_WRITING_QUESTIONS,
       ...EXTRA_LANGUAGE_QUESTIONS,
@@ -5141,12 +5198,15 @@ export const QUIZ_DECKS: QuizDeck[] = [
       ...EXTRA_BATCH5_LANGUAGE_QUESTIONS,
       ...EXTRA_BATCH6_LANGUAGE_QUESTIONS,
       ...EXTRA_BATCH7_LANGUAGE_QUESTIONS,
+      ...EXTRA_BATCH8_LANGUAGE_QUESTIONS,
+      ...EXTRA_BATCH9_LANGUAGE_QUESTIONS,
+      ...EXTRA_BATCH10_LANGUAGE_QUESTIONS,
     ],
   },
   {
     id: 'nepal-parichaya',
     title: 'Nepal Parichaya Mastery',
-    subtitle: '160 Questions · 160-Minute Reverse Countdown',
+    subtitle: '220 Questions · 220-Minute Reverse Countdown',
     description:
       'Test your grasp of ecological belts, river basins, Himalayan peaks, lakes, national parks, ancient-to-modern historical milestones, Census 2078 demographics, UNESCO sites, and all 7 provinces & 753 local governments.',
     questions: [
@@ -5158,12 +5218,15 @@ export const QUIZ_DECKS: QuizDeck[] = [
       ...EXTRA_BATCH5_NEPAL_PARICHAYA_QUESTIONS,
       ...EXTRA_BATCH6_NEPAL_PARICHAYA_QUESTIONS,
       ...EXTRA_BATCH7_NEPAL_PARICHAYA_QUESTIONS,
+      ...EXTRA_BATCH8_NEPAL_PARICHAYA_QUESTIONS,
+      ...EXTRA_BATCH9_NEPAL_PARICHAYA_QUESTIONS,
+      ...EXTRA_BATCH10_NEPAL_PARICHAYA_QUESTIONS,
     ],
   },
   {
     id: 'laws-and-constitution',
     title: 'Constitution & Public Laws',
-    subtitle: '160 Questions · 160-Minute Reverse Countdown',
+    subtitle: '220 Questions · 220-Minute Reverse Countdown',
     description:
       'Assess constitutional structure, Fundamental Rights, Supreme Court & 13 Commissions, federal schedules, 45% inclusive civil service rules, probation & tenures, RTI appeals, and Good Governance Act safeguards.',
     questions: [
@@ -5175,12 +5238,15 @@ export const QUIZ_DECKS: QuizDeck[] = [
       ...EXTRA_BATCH5_LAWS_QUESTIONS,
       ...EXTRA_BATCH6_LAWS_QUESTIONS,
       ...EXTRA_BATCH7_LAWS_QUESTIONS,
+      ...EXTRA_BATCH8_LAWS_QUESTIONS,
+      ...EXTRA_BATCH9_LAWS_QUESTIONS,
+      ...EXTRA_BATCH10_LAWS_QUESTIONS,
     ],
   },
   {
     id: 'psc-and-planning',
     title: 'PSC Syllabus, 16th Plan & Aptitude',
-    subtitle: '125 Questions · 125-Minute Reverse Countdown',
+    subtitle: '190 Questions · 190-Minute Reverse Countdown',
     description:
       'Practice Section Officer, Nayab Subba, and Kharidar exam rules, -20% negative marking math, Sixteenth Periodic Plan & LDC graduation priorities, Darta-Chalani, and verbal/quantitative IQ.',
     questions: [
@@ -5192,12 +5258,15 @@ export const QUIZ_DECKS: QuizDeck[] = [
       ...EXTRA_BATCH5_PLANNING_AND_IQ_QUESTIONS,
       ...EXTRA_BATCH6_PLANNING_AND_IQ_QUESTIONS,
       ...EXTRA_BATCH7_PLANNING_AND_IQ_QUESTIONS,
+      ...EXTRA_BATCH8_PLANNING_AND_IQ_QUESTIONS,
+      ...EXTRA_BATCH9_PLANNING_AND_IQ_QUESTIONS,
+      ...EXTRA_BATCH10_PLANNING_AND_IQ_QUESTIONS,
     ],
   },
   {
     id: 'ntc-computer-engineering',
     title: 'NTC Computer Engineer (Level 7)',
-    subtitle: '120 Questions · 120-Minute Reverse Countdown',
+    subtitle: '185 Questions · 185-Minute Reverse Countdown',
     description:
       'Practice Nepal Telecom Level 7 General & Specialized Computer Engineering MCQs covering Telecom Act 2053, ETA 2063, Networking, Algorithms, OS, DBMS, Architecture, DSP, VLSI, Cryptography, and AI.',
     questions: [
@@ -5209,6 +5278,9 @@ export const QUIZ_DECKS: QuizDeck[] = [
       ...EXTRA_BATCH5_NTC_TECH_QUESTIONS,
       ...EXTRA_BATCH6_NTC_TECH_QUESTIONS,
       ...EXTRA_BATCH7_NTC_TECH_QUESTIONS,
+      ...EXTRA_BATCH8_NTC_TECH_QUESTIONS,
+      ...EXTRA_BATCH9_NTC_TECH_QUESTIONS,
+      ...EXTRA_BATCH10_NTC_TECH_QUESTIONS,
     ],
   },
 ];
