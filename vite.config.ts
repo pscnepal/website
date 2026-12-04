@@ -131,7 +131,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
-          maximumFileSizeToCacheInBytes: 24 * 1024 * 1024,
+          maximumFileSizeToCacheInBytes: 40 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,webp,woff,woff2}'],
           globIgnores: ['**/pdf.worker*'],
           navigateFallback: 'index.html',
@@ -231,6 +231,16 @@ export default defineConfig(() => {
       pwaNoHmrDevPlugin(),
     ],
     resolve: {
+      dedupe: [
+        'react',
+        'react-dom',
+        'react-router',
+        'react-router-dom',
+        'react-redux',
+        '@reduxjs/toolkit',
+        'motion',
+        'lucide-react',
+      ],
       alias: {
         'page-flip': path.resolve(
           import.meta.dirname,
@@ -239,6 +249,27 @@ export default defineConfig(() => {
       },
     },
     optimizeDeps: {
+      noDiscovery: true,
+      include: [
+        'react',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'react-dom',
+        'react-dom/client',
+        'react-router',
+        'react-router-dom',
+        'react-redux',
+        '@reduxjs/toolkit',
+        '@reduxjs/toolkit/query',
+        '@reduxjs/toolkit/query/react',
+        'lucide-react',
+        'motion/react',
+        'firebase/app',
+        'firebase/auth',
+        'firebase/firestore',
+        'pdfjs-dist',
+        'workbox-window',
+      ],
       exclude: ['page-flip'],
     },
     server: {

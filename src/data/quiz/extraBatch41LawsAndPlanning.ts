@@ -587,7 +587,7 @@ export const EXTRA_BATCH41_LAWS_QUESTIONS: QuizQuestion[] = [
     correct_options: ['B'],
     is_multi_select: false,
     explanation:
-      'Wait—under Passport Regulation 2077, Ordinary transitioned from Green (MRP) to **Chocolate Brown** (e-Passport launched Nov 2021 / Mangsir 2078 BS), Diplomatic stays **Red**, and Official stays **Blue**!',
+      'Under Passport Regulation 2077, Ordinary transitioned from Green (MRP) to **Chocolate Brown** (e-Passport launched Nov 2021 / Mangsir 2078 BS), Diplomatic stays **Red**, and Official stays **Blue**!',
     explanationNe:
       'पुरानो MRP हरियो थियो तर मङ्सिर २०७८ बाट सुरु e-Passport मा साधारण राहदानी खैरो (Chocolate Brown), विशेष नीलो र कूटनीतिक रातो कायम गरिएको छ।',
     difficulty: 'Medium',

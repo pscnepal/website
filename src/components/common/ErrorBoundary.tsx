@@ -7,6 +7,22 @@ import {
   formatUserFriendlyError,
 } from '../../utils/errorHelpers';
 
+const STALE_MODULE_RELOAD_KEY = 'psc-stale-module-reload-ts';
+
+function isStaleModuleError(error: Error | null): boolean {
+  if (!error) return false;
+  const msg = `${error.name} ${error.message}`.toLowerCase();
+  return (
+    msg.includes('invalid hook call') ||
+    msg.includes("reading 'usecontext'") ||
+    msg.includes("reading 'usestate'") ||
+    msg.includes("reading 'useeffect'") ||
+    msg.includes("evaluating 'dispatcher.") ||
+    msg.includes('failed to fetch dynamically imported module') ||
+    msg.includes('importing a module script failed')
+  );
+}
+
 export class ErrorBoundary extends Component<
   ErrorBoundaryProps,
   ErrorBoundaryState
@@ -25,10 +41,31 @@ export class ErrorBoundary extends Component<
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    if (isStaleModuleError(error)) {
+      try {
+        const lastReload = Number(
+          window.sessionStorage.getItem(STALE_MODULE_RELOAD_KEY) || '0'
+        );
+        if (Date.now() - lastReload > 10000) {
+          window.sessionStorage.setItem(
+            STALE_MODULE_RELOAD_KEY,
+            String(Date.now())
+          );
+          window.location.reload();
+          return;
+        }
+      } catch {
+        // Ignore sessionStorage access restrictions
+      }
+    }
     console.error('Unhandled application error:', error, errorInfo);
   }
 
   private handleReset = () => {
+    if (isStaleModuleError(this.state.error)) {
+      window.location.reload();
+      return;
+    }
     this.setState({ hasError: false, error: null, showDetails: false });
   };
 
