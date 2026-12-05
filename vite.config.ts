@@ -326,11 +326,13 @@ export default defineConfig(() => {
               {
                 name: 'data-quiz',
                 test: /[\\/]src[\\/]data[\\/](quizData\.ts|quiz[\\/])/,
+                maxSize: 5 * 1024 * 1024,
                 priority: 12,
               },
               {
                 name: 'data-written',
                 test: /[\\/]src[\\/]data[\\/](writtenQuestionsData\.ts|written[\\/])/,
+                maxSize: 5 * 1024 * 1024,
                 priority: 12,
               },
               {
