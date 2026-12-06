@@ -19,7 +19,10 @@ function isStaleModuleError(error: Error | null): boolean {
     msg.includes("reading 'useeffect'") ||
     msg.includes("evaluating 'dispatcher.") ||
     msg.includes('failed to fetch dynamically imported module') ||
-    msg.includes('importing a module script failed')
+    msg.includes('importing a module script failed') ||
+    msg.includes('error loading dynamically imported module') ||
+    msg.includes('valid javascript mime type') ||
+    msg.includes('mime type of "text/html"')
   );
 }
 
