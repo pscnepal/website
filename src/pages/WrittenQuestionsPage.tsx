@@ -36,6 +36,7 @@ import { PageTransition } from '../components/layout/PageTransition';
 import { AssessmentFormatNav } from '../components/quiz/AssessmentFormatNav';
 import { formatReverseClock } from '../components/quiz/QuizSessionDialog';
 import { ReactionButtons } from '../components/common/ReactionButtons';
+import { Vector3DWarning } from '../components/vectors/Mini3DVectors';
 import { useAuth } from '../context/AuthContext';
 import { recordView } from '../features/reactions/reactionsSlice';
 import { materialStorageService } from '../services/materialStorageService';
@@ -1251,10 +1252,13 @@ export function WrittenQuestionsPage() {
               role="alert"
               className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/30 p-4 flex flex-wrap items-center justify-between gap-4 text-xs"
             >
-              <p className="text-amber-950 dark:text-amber-200 font-medium">
-                Clear all saved written answer drafts, rubric checkmarks, and
-                mastery statuses from this browser?
-              </p>
+              <div className="flex items-center gap-2.5">
+                <Vector3DWarning size={22} className="shrink-0" />
+                <p className="text-amber-950 dark:text-amber-200 font-medium">
+                  Clear all saved written answer drafts, rubric checkmarks, and
+                  mastery statuses from this browser?
+                </p>
+              </div>
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"

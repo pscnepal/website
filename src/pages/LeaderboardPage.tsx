@@ -13,7 +13,6 @@ import {
   PenLine,
   RefreshCw,
   Search,
-  Trophy,
   X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -22,6 +21,7 @@ import { GoogleLogoIcon } from '../components/auth/QuizAuthGate';
 import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { PageTransition } from '../components/layout/PageTransition';
+import { Vector3DTrophy } from '../components/vectors/Mini3DVectors';
 import { useAuth } from '../context/AuthContext';
 import { PSC_CADRE_SYLLABI } from '../data/pscSyllabusData';
 import {
@@ -816,7 +816,7 @@ export function LeaderboardPage() {
               </div>
             ) : rankedFilteredEntries.length === 0 ? (
               <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-10 text-center space-y-3">
-                <Trophy className="w-8 h-8 text-zinc-300 dark:text-zinc-700 mx-auto" />
+                <Vector3DTrophy size={42} interactive className="mx-auto" />
                 <h3 className="font-serif text-base font-semibold text-zinc-900 dark:text-zinc-100">
                   {entries.length === 0
                     ? 'Be the first aspirant on the public leaderboard'

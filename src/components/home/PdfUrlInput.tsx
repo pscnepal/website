@@ -1,9 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, Link2, AlertCircle, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../ui/Button';
 import type { PdfUrlInputProps } from '../../types/pdf';
 import { validatePdfUrl } from '../../utils/urlHelpers';
+import {
+  Vector3DError,
+  Vector3DLinkGlobe,
+  Vector3DPointer,
+} from '../vectors/Mini3DVectors';
 
 export function PdfUrlInput({ compact = false }: PdfUrlInputProps) {
   const [urlInput, setUrlInput] = useState('');
@@ -35,10 +40,7 @@ export function PdfUrlInput({ compact = false }: PdfUrlInputProps) {
         }`}
       >
         <div className="flex items-center gap-3 flex-1 px-2.5 min-w-0">
-          <Link2
-            className="w-4 h-4 text-zinc-400 dark:text-zinc-500 shrink-0"
-            aria-hidden="true"
-          />
+          <Vector3DLinkGlobe size={20} />
           <input
             id="pdf-url-input"
             type="url"
@@ -73,10 +75,10 @@ export function PdfUrlInput({ compact = false }: PdfUrlInputProps) {
           type="submit"
           variant="primary"
           size={compact ? 'md' : 'lg'}
-          className="sm:w-auto w-full"
+          className="group sm:w-auto w-full"
         >
           <span>Open Book</span>
-          <ArrowRight className="w-4 h-4" />
+          <Vector3DPointer direction="right" tone="zinc" size={16} interactive />
         </Button>
       </div>
 
@@ -85,7 +87,7 @@ export function PdfUrlInput({ compact = false }: PdfUrlInputProps) {
           role="alert"
           className="mt-2.5 flex items-center gap-2 text-xs text-red-600 dark:text-red-400"
         >
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+          <Vector3DError size={16} />
           <span>{validationError}</span>
         </div>
       )}

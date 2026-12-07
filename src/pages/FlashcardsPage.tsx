@@ -17,6 +17,7 @@ import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { PageTransition } from '../components/layout/PageTransition';
+import { Vector3DSearchEmpty } from '../components/vectors/Mini3DVectors';
 import {
   FLASHCARD_DECKS,
   FLASHCARD_ITEMS,
@@ -344,7 +345,7 @@ export function FlashcardsPage() {
             <div className="space-y-6">
               {activeDeckCards.length === 0 ? (
                 <div className="bg-white dark:bg-zinc-900 rounded-2xl p-12 text-center border border-zinc-200 dark:border-zinc-800">
-                  <Brain className="w-12 h-12 text-zinc-400 mx-auto mb-3" />
+                  <Vector3DSearchEmpty size={44} className="mx-auto mb-3" />
                   <h3 className="font-serif text-lg font-bold text-zinc-950 dark:text-zinc-50 mb-1">
                     No flashcards found in this filter
                   </h3>

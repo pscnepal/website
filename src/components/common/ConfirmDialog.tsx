@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { ConfirmDialogProps } from '../../types/common';
 import { ActionButton } from './ActionButton';
+import { Vector3DWarning } from '../vectors/Mini3DVectors';
 
 export type { ConfirmDialogProps };
 
@@ -47,8 +48,8 @@ export function ConfirmDialog({
         className="relative w-full max-w-md bg-white dark:bg-zinc-900 rounded-xl shadow-2xl border border-zinc-200 dark:border-zinc-800 p-6 z-10 space-y-4 animate-in fade-in zoom-in-95 duration-150"
       >
         <div className="flex items-start gap-3.5">
-          <div className="w-10 h-10 rounded-full bg-crimson-100 dark:bg-crimson-950/60 text-crimson-600 dark:text-crimson-400 flex items-center justify-center shrink-0">
-            <AlertTriangle className="w-5 h-5" />
+          <div className="w-10 h-10 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-center shrink-0">
+            <Vector3DWarning size={26} />
           </div>
           <div className="flex-1 min-w-0">
             <h3

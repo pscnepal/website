@@ -5,7 +5,6 @@ import {
   BookOpen,
   CalendarDays,
   Check,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Clock,
@@ -22,9 +21,7 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
-  Sparkles,
   X,
-  XCircle,
 } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
@@ -35,6 +32,13 @@ import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { PageTransition } from '../components/layout/PageTransition';
 import { BookCoverVector } from '../components/vectors/BookCoverVector';
+import {
+  Vector3DError,
+  Vector3DFlame,
+  Vector3DInfo,
+  Vector3DSearchEmpty,
+  Vector3DSuccess,
+} from '../components/vectors/Mini3DVectors';
 import {
   CURATED_CURRENT_AFFAIRS_MATERIAL_IDS,
   CURATED_CURRENT_AFFAIRS_WRITTEN_IDS,
@@ -1057,7 +1061,7 @@ export function CurrentAffairsPage() {
               {/* Current Affairs Items Feed */}
               {filteredItems.length === 0 ? (
                 <div className="bg-white dark:bg-zinc-900 rounded-xl p-12 text-center border border-zinc-200 dark:border-zinc-800">
-                  <Newspaper className="w-10 h-10 text-zinc-400 mx-auto mb-3" />
+                  <Vector3DSearchEmpty size={44} className="mx-auto mb-3" />
                   <h3 className="text-base font-semibold text-zinc-800 dark:text-zinc-200 mb-1">
                     No current affairs matched your selection
                   </h3>
@@ -1118,7 +1122,7 @@ export function CurrentAffairsPage() {
                                 <>
                                   <span aria-hidden="true">·</span>
                                   <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 font-semibold">
-                                    <Flame className="w-3 h-3 text-amber-500" />
+                                    <Vector3DFlame size={15} />
                                     High Yield
                                   </span>
                                 </>
@@ -1152,7 +1156,7 @@ export function CurrentAffairsPage() {
                           <div className="mb-4">
                             <div className="flex items-center justify-between mb-2">
                               <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 flex items-center gap-1.5">
-                                <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                                <Vector3DInfo size={16} />
                                 महत्त्वपूर्ण परीक्षा बुँदाहरू (Key Examination Facts)
                               </span>
                               <span className="text-[11px] font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
@@ -1502,7 +1506,8 @@ export function CurrentAffairsPage() {
 
               {/* Inline Practice MCQ Cards */}
               {filteredPracticeMcqs.length === 0 ? (
-                <div className="bg-white dark:bg-zinc-900 rounded-xl p-10 text-center border border-zinc-200 dark:border-zinc-800">
+                <div className="bg-white dark:bg-zinc-900 rounded-xl p-10 text-center border border-zinc-200 dark:border-zinc-800 space-y-2.5">
+                  <Vector3DSearchEmpty size={40} className="mx-auto" />
                   <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
                     No Current Affairs MCQs match these filters.
                   </p>
@@ -1560,12 +1565,12 @@ export function CurrentAffairsPage() {
                             >
                               {isCorrect ? (
                                 <>
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <Vector3DSuccess size={16} />
                                   Correct
                                 </>
                               ) : (
                                 <>
-                                  <XCircle className="w-3.5 h-3.5" />
+                                  <Vector3DError size={16} />
                                   Answer: {q.correct_options.join(', ')}
                                 </>
                               )}

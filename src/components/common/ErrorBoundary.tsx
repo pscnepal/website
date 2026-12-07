@@ -1,11 +1,12 @@
 import { Component, useEffect, useState, type ErrorInfo } from 'react';
-import { AlertTriangle, ChevronDown, ChevronUp, Home, RotateCcw } from 'lucide-react';
+import { ChevronDown, ChevronUp, Home, RotateCcw } from 'lucide-react';
 import { toast } from '../../services/toastService';
 import type { ErrorBoundaryProps, ErrorBoundaryState } from '../../types/common';
 import {
   extractRawErrorMessage,
   formatUserFriendlyError,
 } from '../../utils/errorHelpers';
+import { Vector3DError } from '../vectors/Mini3DVectors';
 
 const STALE_MODULE_RELOAD_KEY = 'psc-stale-module-reload-ts';
 
@@ -99,8 +100,8 @@ export class ErrorBoundary extends Component<
           className="w-full max-w-lg rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 sm:p-8 space-y-5 shadow-sm"
         >
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-lg bg-crimson-50 dark:bg-crimson-950/60 border border-crimson-200 dark:border-crimson-900/70 flex items-center justify-center shrink-0">
-              <AlertTriangle className="w-5 h-5 text-crimson-600 dark:text-crimson-400" />
+            <div className="w-11 h-11 rounded-xl bg-crimson-50/70 dark:bg-crimson-950/50 border border-crimson-200/80 dark:border-crimson-900/70 flex items-center justify-center shrink-0">
+              <Vector3DError size={28} />
             </div>
             <div className="space-y-1.5 min-w-0">
               <h1 className="font-serif text-xl font-semibold text-zinc-950 dark:text-zinc-50">

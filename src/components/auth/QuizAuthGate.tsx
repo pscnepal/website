@@ -1,9 +1,14 @@
 import { useEffect } from 'react';
-import { Lock, Loader2, X, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useAuth } from '../../context/AuthContext';
 import { AUTH_GATE_DEFAULTS } from '../../data/siteConfig';
 import type { QuizAuthGateProps } from '../../types/assessment';
+import {
+  Vector3DError,
+  Vector3DLock,
+  Vector3DSuccess,
+} from '../vectors/Mini3DVectors';
 
 export function GoogleLogoIcon({ className = 'w-4 h-4' }: { className?: string }) {
   return (
@@ -92,7 +97,7 @@ export function QuizAuthGate({
       >
         <div className="px-5 sm:px-6 py-4 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2 text-xs font-medium text-crimson-700 dark:text-crimson-400">
-            <Lock className="w-3.5 h-3.5 shrink-0" />
+            <Vector3DLock size={20} />
             <span>Candidate Sign-In Required</span>
           </div>
 
@@ -143,7 +148,7 @@ export function QuizAuthGate({
                   <ul className="space-y-1.5 text-xs text-zinc-600 dark:text-zinc-400">
                     {benefits.map((item) => (
                       <li key={item} className="flex items-center gap-2">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <Vector3DSuccess size={16} />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -156,7 +161,7 @@ export function QuizAuthGate({
                   role="alert"
                   className="p-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 flex items-start gap-2.5 text-xs text-red-700 dark:text-red-300"
                 >
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <Vector3DError size={18} className="mt-0.5" />
                   <span>{authError}</span>
                 </div>
               )}

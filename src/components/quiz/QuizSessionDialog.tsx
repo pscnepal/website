@@ -20,7 +20,6 @@ import {
   Square,
   CheckSquare,
   X,
-  XCircle,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -61,6 +60,12 @@ import { toast } from '../../services/toastService';
 import { trackAnalyticsEvent } from '../../services/analyticsService';
 import { formatUserFriendlyError } from '../../utils/errorHelpers';
 import { FlagReasonModal } from '../common/FlagReasonModal';
+import {
+  Vector3DError,
+  Vector3DFlag,
+  Vector3DSuccess,
+  Vector3DWarning,
+} from '../vectors/Mini3DVectors';
 
 export function formatReverseClock(totalSeconds: number): string {
   const safe = Math.max(0, Math.floor(totalSeconds));
@@ -1053,8 +1058,8 @@ function QuizDialogInner({
                 transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                 className="px-5 sm:px-6 py-3 bg-amber-50/90 dark:bg-amber-950/40 border-t border-amber-200/80 dark:border-amber-800/60 flex flex-wrap items-center justify-between gap-3 text-xs"
               >
-                <div className="flex items-center gap-2 text-amber-950 dark:text-amber-200 font-medium">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <div className="flex items-center gap-2.5 text-amber-950 dark:text-amber-200 font-medium">
+                  <Vector3DWarning size={20} />
                   <span>
                     Leave this timed quiz? You have answered {answeredCount} of{' '}
                     {totalQuestions} questions.
@@ -1375,7 +1380,7 @@ function QuizDialogInner({
                                 <>
                                   <span aria-hidden="true">·</span>
                                   <span className="inline-flex items-center gap-1 font-sans text-amber-700 dark:text-amber-400">
-                                    <Flag className="w-3 h-3" />
+                                    <Vector3DFlag size={14} />
                                     <span>Flagged</span>
                                   </span>
                                 </>
@@ -1391,7 +1396,7 @@ function QuizDialogInner({
 
                               {isCorrect ? (
                                 <span className="inline-flex items-center gap-1.5 font-mono tabular-nums font-medium text-emerald-700 dark:text-emerald-400">
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <Vector3DSuccess size={16} />
                                   <span>Correct (+{q.marks.toFixed(2)})</span>
                                 </span>
                               ) : isUnanswered ? (
@@ -1401,7 +1406,7 @@ function QuizDialogInner({
                                 </span>
                             ) : (
                               <span className="inline-flex items-center gap-1.5 font-mono tabular-nums font-medium text-red-600 dark:text-red-400">
-                                <XCircle className="w-3.5 h-3.5" />
+                                <Vector3DError size={16} />
                                 <span>Incorrect (-{wrongPenalty})</span>
                               </span>
                             )}
@@ -1702,8 +1707,8 @@ function QuizDialogInner({
                               keycapClasses =
                                 'bg-emerald-600 border-emerald-600 text-white dark:bg-emerald-500 dark:border-emerald-500 dark:text-zinc-950';
                               statusLabel = (
-                                <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap shrink-0">
-                                  <CheckCircle2 className="w-4 h-4" />
+                                <span className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap shrink-0">
+                                  <Vector3DSuccess size={17} />
                                   <span className="sr-only sm:not-sr-only">
                                     {isPicked ? 'Correct' : 'Correct option'}
                                   </span>
@@ -1713,10 +1718,10 @@ function QuizDialogInner({
                               rowClasses =
                                 'border-red-500/75 dark:border-red-500/75 bg-red-50/75 dark:bg-red-950/30 text-zinc-950 dark:text-zinc-50';
                               keycapClasses =
-                                'bg-red-600 border-red-600 text-white dark:bg-red-500 dark:border-red-500';
+                                'bg-red-600 border-red-600 text-white dark:bg-red-500 dark:border-red-50';
                               statusLabel = (
-                                <span className="mt-0.5 inline-flex items-center gap-1 text-xs font-semibold text-red-600 dark:text-red-400 whitespace-nowrap shrink-0">
-                                  <XCircle className="w-4 h-4" />
+                                <span className="mt-0.5 inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 dark:text-red-400 whitespace-nowrap shrink-0">
+                                  <Vector3DError size={17} />
                                   <span className="sr-only sm:not-sr-only">
                                     Incorrect
                                   </span>

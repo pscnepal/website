@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  AlertTriangle,
   Check,
   Database,
   Download,
@@ -20,6 +19,7 @@ import { toast } from '../../services/toastService';
 import { formatUserFriendlyError } from '../../utils/errorHelpers';
 import { formatBytes } from '../../utils/pdfHelpers';
 import { ActionButton } from '../common/ActionButton';
+import { Vector3DWarning } from '../vectors/Mini3DVectors';
 
 export function DataBackupTab() {
   const dispatch = useAppDispatch();
@@ -241,7 +241,7 @@ export function DataBackupTab() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h4 className="font-serif font-bold text-red-950 dark:text-red-200 text-base flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-red-600 shrink-0" />
+              <Vector3DWarning size={20} className="shrink-0" />
               <span>Reset Study Drafts &amp; Reactions</span>
             </h4>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">

@@ -1,10 +1,13 @@
 import { useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { Upload, AlertCircle, FileUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAppDispatch } from '../../app/hooks';
 import { setCurrentBook } from '../../features/library/librarySlice';
 import { registerLocalPdfFile } from '../../services/pdfLocalCacheService';
 import type { PdfUploadProps } from '../../types/pdf';
+import {
+  Vector3DError,
+  Vector3DFolderUpload,
+} from '../vectors/Mini3DVectors';
 
 export function PdfUpload({ compact = false }: PdfUploadProps) {
   const [isDragging, setIsDragging] = useState(false);
@@ -107,12 +110,11 @@ export function PdfUpload({ compact = false }: PdfUploadProps) {
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
           <div className="flex flex-col sm:flex-row items-center gap-3.5">
-            <div className="w-10 h-10 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center text-zinc-700 dark:text-zinc-300 shrink-0">
-              {isDragging ? (
-                <FileUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              ) : (
-                <Upload className="w-4 h-4" />
-              )}
+            <div className="w-11 h-11 rounded-xl bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 flex items-center justify-center shrink-0">
+              <Vector3DFolderUpload
+                size={isDragging ? 30 : 26}
+                interactive
+              />
             </div>
             <div>
               <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
@@ -137,7 +139,7 @@ export function PdfUpload({ compact = false }: PdfUploadProps) {
           role="alert"
           className="mt-2.5 flex items-center gap-2 text-xs text-red-600 dark:text-red-400"
         >
-          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+          <Vector3DError size={16} />
           <span>{uploadError}</span>
         </div>
       )}

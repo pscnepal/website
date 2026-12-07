@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { AlertTriangle, ArrowLeft, Lock, RotateCw } from 'lucide-react';
+import { ArrowLeft, RotateCw } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { ReaderErrorProps } from '../../types/reader';
 import { PdfUpload } from '../home/PdfUpload';
 import { Button } from '../ui/Button';
+import { Vector3DError, Vector3DLock } from '../vectors/Mini3DVectors';
 
 export function ReaderError({
   error,
@@ -29,11 +30,11 @@ export function ReaderError({
     <div className="flex-1 flex items-center justify-center p-6">
       <div className="w-full max-w-lg rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-7 sm:p-8">
         <div className="flex items-start gap-4">
-          <div className="w-10 h-10 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 flex items-center justify-center text-red-600 dark:text-red-400 shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-red-50/70 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 flex items-center justify-center shrink-0">
             {isPasswordPrompt ? (
-              <Lock className="w-5 h-5" />
+              <Vector3DLock size={26} />
             ) : (
-              <AlertTriangle className="w-5 h-5" />
+              <Vector3DError size={26} />
             )}
           </div>
 

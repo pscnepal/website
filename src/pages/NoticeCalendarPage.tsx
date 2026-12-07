@@ -1,16 +1,13 @@
 import { useId, useMemo, useState } from 'react';
 import {
-  AlertCircle,
   Bell,
   BookOpen,
   Calendar,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Copy,
   ExternalLink,
   FileCheck,
-  Info,
   MapPin,
   Search,
   Sparkles,
@@ -25,6 +22,11 @@ import { SharedSearchSelect } from '../components/common/SharedSearchSelect';
 import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { PageTransition } from '../components/layout/PageTransition';
+import {
+  Vector3DError,
+  Vector3DInfo,
+  Vector3DSuccess,
+} from '../components/vectors/Mini3DVectors';
 import {
   CALENDAR_HERO_CONTENT,
   EXAM_DAY_CHECKLIST_ITEMS,
@@ -588,8 +590,8 @@ export function NoticeCalendarPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Mandatory Items Card */}
                 <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 border border-emerald-200 dark:border-emerald-900/60 shadow-xs space-y-4">
-                  <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-400 font-serif font-bold text-lg">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                  <div className="flex items-center gap-2.5 text-emerald-800 dark:text-emerald-400 font-serif font-bold text-lg">
+                    <Vector3DSuccess size={22} className="shrink-0" />
                     <h3>परीक्षा हलमा अनिवार्य रूपमा लैजानुपर्ने वस्तुहरू</h3>
                   </div>
 
@@ -607,8 +609,8 @@ export function NoticeCalendarPage() {
 
                 {/* Strictly Prohibited Items Card */}
                 <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 border border-crimson-200 dark:border-crimson-900/60 shadow-xs space-y-4">
-                  <div className="flex items-center gap-2 text-crimson-800 dark:text-crimson-400 font-serif font-bold text-lg">
-                    <AlertCircle className="w-5 h-5 text-crimson-600 dark:text-crimson-400" />
+                  <div className="flex items-center gap-2.5 text-crimson-800 dark:text-crimson-400 font-serif font-bold text-lg">
+                    <Vector3DError size={22} className="shrink-0" />
                     <h3>परीक्षा हलभित्र पूर्ण रूपमा निषेधित वस्तुहरू</h3>
                   </div>
 
@@ -627,8 +629,8 @@ export function NoticeCalendarPage() {
 
               {/* OMR Marking Rules & Scoring Math Card */}
               <div className="bg-blue-50/70 dark:bg-blue-950/40 rounded-xl p-6 border border-blue-200 dark:border-blue-900/60 space-y-4">
-                <div className="flex items-center gap-2 text-blue-900 dark:text-blue-300 font-serif font-bold text-lg">
-                  <Info className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                <div className="flex items-center gap-2.5 text-blue-900 dark:text-blue-300 font-serif font-bold text-lg">
+                  <Vector3DInfo size={22} className="shrink-0" />
                   <h3>वस्तुगत OMR मार्किङ नियम तथा २०% नेगेटिभ मार्किङ विधि</h3>
                 </div>
 
@@ -661,8 +663,8 @@ export function NoticeCalendarPage() {
               {/* Interactive Exam Day Readiness Checklist */}
               <div className="bg-white dark:bg-zinc-900 rounded-xl p-6 border border-zinc-200 dark:border-zinc-800 space-y-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 font-serif font-bold text-lg text-zinc-950 dark:text-zinc-50">
-                    <CheckCircle2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <div className="flex items-center gap-2.5 font-serif font-bold text-lg text-zinc-950 dark:text-zinc-50">
+                    <Vector3DSuccess size={22} className="shrink-0" />
                     <h3>परीक्षार्थी व्यक्तिगत चेकलिस्ट (Exam Day Readiness Checklist)</h3>
                   </div>
                   <span className="text-xs text-zinc-500 font-mono">

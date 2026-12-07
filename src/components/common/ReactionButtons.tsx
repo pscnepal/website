@@ -1,5 +1,5 @@
 import React from 'react';
-import { Eye, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { useAuth } from '../../context/AuthContext';
@@ -11,6 +11,7 @@ import {
 import { formatCompactCount } from '../../features/reactions/reactionUtils';
 import { toast } from '../../services/toastService';
 import type { ReactionButtonsProps } from '../../types/common';
+import { Vector3DThumbDown, Vector3DThumbUp } from '../vectors/Mini3DVectors';
 
 export type { ReactionButtonsProps };
 
@@ -135,7 +136,10 @@ export function ReactionButtons({
             title={`${likes.toLocaleString()} total likes`}
             className={`inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 text-zinc-600 dark:text-zinc-400 select-none font-medium ${paddingClass} ${textSizeClass}`}
           >
-            <ThumbsUp className={`${iconSizeClass} text-emerald-600/80 dark:text-emerald-400/80`} />
+            <Vector3DThumbUp
+              active
+              size={size === 'xs' ? 14 : size === 'md' ? 18 : 16}
+            />
             <span className="font-mono tabular-nums leading-none">
               {formatCompactCount(likes)}
             </span>
@@ -152,7 +156,10 @@ export function ReactionButtons({
             title={`${dislikes.toLocaleString()} total dislikes`}
             className={`inline-flex items-center gap-1.5 rounded-lg border border-zinc-200/80 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 text-zinc-600 dark:text-zinc-400 select-none font-medium ${paddingClass} ${textSizeClass}`}
           >
-            <ThumbsDown className={`${iconSizeClass} text-crimson-600/80 dark:text-crimson-400/80`} />
+            <Vector3DThumbDown
+              active
+              size={size === 'xs' ? 14 : size === 'md' ? 18 : 16}
+            />
             <span className="font-mono tabular-nums leading-none">
               {formatCompactCount(dislikes)}
             </span>
@@ -174,18 +181,16 @@ export function ReactionButtons({
             title={isLiked ? 'Unlike this item' : `Mark as helpful (${likes} likes)`}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
             transition={motionTransition}
-            className={`inline-flex items-center gap-1.5 rounded-lg border transition-all cursor-pointer select-none font-medium ${paddingClass} ${textSizeClass} ${
+            className={`group inline-flex items-center gap-1.5 rounded-lg border transition-all cursor-pointer select-none font-medium ${paddingClass} ${textSizeClass} ${
               isLiked
                 ? 'border-emerald-300 dark:border-emerald-700/80 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-semibold shadow-2xs'
                 : 'border-zinc-200/80 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/60'
             } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600`}
           >
-            <ThumbsUp
-              className={`${iconSizeClass} transition-transform ${
-                isLiked
-                  ? 'fill-emerald-600 dark:fill-emerald-400 text-emerald-600 dark:text-emerald-400'
-                  : 'text-zinc-500 dark:text-zinc-400'
-              }`}
+            <Vector3DThumbUp
+              active={isLiked}
+              interactive
+              size={size === 'xs' ? 14 : size === 'md' ? 18 : 16}
             />
             <span className="font-mono tabular-nums leading-none">{likes}</span>
             {showLabels && <span className="hidden sm:inline font-sans font-normal">Like</span>}
@@ -200,18 +205,16 @@ export function ReactionButtons({
             title={isDisliked ? 'Remove dislike' : `Report or mark unhelpful (${dislikes} dislikes)`}
             whileTap={shouldReduceMotion ? undefined : { scale: 0.92 }}
             transition={motionTransition}
-            className={`inline-flex items-center gap-1.5 rounded-lg border transition-all cursor-pointer select-none font-medium ${paddingClass} ${textSizeClass} ${
+            className={`group inline-flex items-center gap-1.5 rounded-lg border transition-all cursor-pointer select-none font-medium ${paddingClass} ${textSizeClass} ${
               isDisliked
                 ? 'border-crimson-300 dark:border-crimson-700/80 bg-crimson-50 dark:bg-crimson-950/50 text-crimson-700 dark:text-crimson-300 font-semibold shadow-2xs'
                 : 'border-zinc-200/80 dark:border-zinc-800 bg-white/70 dark:bg-zinc-900/70 text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-700 hover:bg-zinc-100/60 dark:hover:bg-zinc-800/60'
             } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600`}
           >
-            <ThumbsDown
-              className={`${iconSizeClass} transition-transform ${
-                isDisliked
-                  ? 'fill-crimson-600 dark:fill-crimson-400 text-crimson-600 dark:text-crimson-400'
-                  : 'text-zinc-500 dark:text-zinc-400'
-              }`}
+            <Vector3DThumbDown
+              active={isDisliked}
+              interactive
+              size={size === 'xs' ? 14 : size === 'md' ? 18 : 16}
             />
             <span className="font-mono tabular-nums leading-none">{dislikes}</span>
             {showLabels && <span className="hidden sm:inline font-sans font-normal">Dislike</span>}

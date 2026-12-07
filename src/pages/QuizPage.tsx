@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
-  Bookmark,
-  CheckCircle2,
   Clock,
   RotateCcw,
   SlidersHorizontal,
   Trash2,
 } from 'lucide-react';
+import {
+  Vector3DFlag,
+  Vector3DPointer,
+  Vector3DSuccess,
+} from '../components/vectors/Mini3DVectors';
 import { motion, useReducedMotion } from 'motion/react';
 import {
   Link,
@@ -571,8 +574,8 @@ export function QuizPage() {
           {flaggedCount > 0 && (
             <div className="rounded-xl border border-amber-200/90 dark:border-amber-900/60 bg-amber-50/60 dark:bg-amber-950/30 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-lg bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
-                  <Bookmark className="w-5 h-5 fill-amber-500" />
+                <div className="w-10 h-10 rounded-lg bg-amber-100/80 dark:bg-amber-900/50 flex items-center justify-center shrink-0">
+                  <Vector3DFlag size={24} />
                 </div>
                 <div>
                   <h3 className="font-serif font-bold text-sm text-zinc-950 dark:text-zinc-50">
@@ -595,10 +598,10 @@ export function QuizPage() {
                 <button
                   type="button"
                   onClick={() => handleOpenQuizDialog('custom?filter=flagged')}
-                  className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="group px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <span>Practice Set</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <Vector3DPointer direction="right" tone="zinc" size={14} interactive />
                 </button>
               </div>
             </div>
@@ -857,7 +860,7 @@ export function QuizPage() {
 
                         {bestAccuracy !== undefined && (
                           <span className="inline-flex items-center gap-1 font-medium text-emerald-700 dark:text-emerald-400">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <Vector3DSuccess size={16} />
                             <span>Best {bestAccuracy}%</span>
                           </span>
                         )}
@@ -924,7 +927,7 @@ export function QuizPage() {
                               ? 'Real Quiz'
                               : 'Study Hints'}
                           </span>
-                          <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:text-blue-700 dark:group-hover:text-blue-400 group-hover:translate-x-1 transition-all shrink-0" />
+                          <Vector3DPointer direction="right" tone="blue" size={16} interactive />
                         </span>
                       </div>
                     </div>

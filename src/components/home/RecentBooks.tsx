@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
-  ArrowUpRight,
   BarChart3,
   BookOpen,
-  CheckCircle2,
   FolderOpen,
   Trash2,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { Vector3DBook, Vector3DPointer, Vector3DSuccess } from '../vectors/Mini3DVectors';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import {
   clearRecentBooks,
@@ -64,8 +63,8 @@ export function RecentBooks({ showEmptyState = false }: RecentBooksProps) {
 
     return (
       <div className="py-16 px-6 text-center border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl bg-white/50 dark:bg-zinc-900/40">
-        <div className="w-11 h-11 mx-auto rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center text-zinc-700 dark:text-zinc-300">
-          <BookOpen className="w-5 h-5" />
+        <div className="w-12 h-12 mx-auto rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-center">
+          <Vector3DBook size={30} interactive />
         </div>
         <h2 className="mt-4 font-serif text-xl sm:text-2xl font-semibold text-zinc-900 dark:text-zinc-100">
           Your reading library is empty
@@ -250,7 +249,7 @@ export function RecentBooks({ showEmptyState = false }: RecentBooksProps) {
                     <>
                       <span aria-hidden="true">·</span>
                       <span className="font-sans inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-medium">
-                        <CheckCircle2 className="w-3 h-3" />
+                        <Vector3DSuccess size={14} />
                         <span>Offline Ready</span>
                       </span>
                     </>
@@ -273,7 +272,7 @@ export function RecentBooks({ showEmptyState = false }: RecentBooksProps) {
                 <button
                   type="button"
                   onClick={() => void handleOpenRecent(book)}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                  className="group/btn inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer whitespace-nowrap shrink-0"
                 >
                   {book.sourceType === 'local' && !isLocalSessionActive ? (
                     <>
@@ -284,7 +283,7 @@ export function RecentBooks({ showEmptyState = false }: RecentBooksProps) {
                     <>
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Resume</span>
-                      <ArrowUpRight className="w-3.5 h-3.5 opacity-60" />
+                      <Vector3DPointer direction="up-right" tone="blue" size={14} interactive />
                     </>
                   )}
                 </button>

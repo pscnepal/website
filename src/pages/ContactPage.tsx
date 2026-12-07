@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
-  Check,
-  CheckCircle2,
   Cloud,
   Copy,
   Mail,
-  MessageSquare,
   Send,
   Trash2,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import {
+  Vector3DError,
+  Vector3DInfo,
+  Vector3DMail,
+  Vector3DSuccess,
+} from '../components/vectors/Mini3DVectors';
 import {
   useCreateContactInquiryMutation,
   useDeleteContactInquiryMutation,
@@ -342,7 +345,7 @@ export function ContactPage() {
                       href={`mailto:${SUPPORT_EMAIL}`}
                       className="inline-flex items-center gap-2 font-mono text-sm font-medium text-zinc-900 dark:text-zinc-100 hover:text-blue-700 dark:hover:text-blue-400 transition-colors"
                     >
-                      <Mail className="w-4 h-4 text-zinc-400 shrink-0" />
+                      <Vector3DMail size={20} />
                       <span>{SUPPORT_EMAIL}</span>
                     </a>
 
@@ -353,7 +356,7 @@ export function ContactPage() {
                     >
                       {copiedEmail ? (
                         <>
-                          <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                          <Vector3DSuccess size={15} />
                           <span className="text-emerald-600 dark:text-emerald-400">
                             Copied
                           </span>
@@ -415,8 +418,8 @@ export function ContactPage() {
                     className="rounded-xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/70 dark:bg-emerald-950/30 p-5 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-semibold text-sm">
-                        <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <div className="flex items-center gap-2.5 text-emerald-800 dark:text-emerald-300 font-semibold text-sm">
+                        <Vector3DSuccess size={20} />
                         <span>
                           {canSyncCloud
                             ? 'Inquiry Synced to Editorial Desk'
@@ -482,12 +485,13 @@ export function ContactPage() {
                   </div>
 
                   {formError && (
-                    <p
+                    <div
                       role="alert"
-                      className="text-xs font-medium text-red-600 dark:text-red-400"
+                      className="flex items-center gap-2 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50/70 dark:bg-red-950/35 px-3 py-2 text-xs font-medium text-red-600 dark:text-red-400"
                     >
-                      {formError}
-                    </p>
+                      <Vector3DError size={16} />
+                      <span>{formError}</span>
+                    </div>
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -699,7 +703,7 @@ export function ContactPage() {
                                 <div className="rounded-lg bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/70 p-3 text-xs space-y-1">
                                   <div className="flex items-center justify-between gap-2 font-semibold text-emerald-800 dark:text-emerald-300">
                                     <span className="inline-flex items-center gap-1.5">
-                                      <MessageSquare className="w-3.5 h-3.5" />
+                                      <Vector3DInfo size={16} />
                                       <span>Official Editorial Reply</span>
                                     </span>
                                     {item.respondedAt && (

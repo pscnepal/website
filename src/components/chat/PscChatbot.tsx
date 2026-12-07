@@ -8,11 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from 'react';
 import {
-  AlertCircle,
-  ArrowDown,
-  BookOpen,
   Maximize2,
-  MessageSquareText,
   Minimize2,
   RotateCcw,
   Send,
@@ -30,6 +26,11 @@ import {
 } from '../../data/chatbotContentData';
 import { generatePscChatResponse } from '../../services/pscChatEngine';
 import type { ChatMessage, OpenChatDetail } from '../../types/workspace';
+import {
+  Vector3DAssistant,
+  Vector3DError,
+  Vector3DPointer,
+} from '../vectors/Mini3DVectors';
 
 const CHAT_STORAGE_KEY = 'psc_nepal_study_assistant_v1';
 
@@ -384,11 +385,11 @@ export function PscChatbot({
           onClick={() => setIsOpen(true)}
           title="Open PSC Nepal Study Assistant"
           aria-label="Open PSC Nepal Study Assistant"
-          className={`fixed right-4 sm:right-6 ${
+          className={`group fixed right-4 sm:right-6 ${
             isReaderRoute ? 'bottom-20 sm:bottom-6' : 'bottom-4 sm:bottom-6'
           } z-40 inline-flex items-center justify-center w-12 h-12 rounded-full bg-crimson-700 hover:bg-crimson-800 dark:bg-crimson-600 dark:hover:bg-crimson-500 text-white shadow-lg shadow-zinc-950/20 dark:shadow-black/50 border border-crimson-800/40 dark:border-crimson-400/30 transition-all hover:scale-105 active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-zinc-950`}
         >
-          <MessageSquareText className="w-5 h-5 shrink-0" />
+          <Vector3DAssistant size={26} interactive />
         </button>
       )}
 
@@ -443,8 +444,8 @@ export function PscChatbot({
               {/* Header */}
               <header className="shrink-0 px-4 py-3 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-950/80 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-blue-800 dark:bg-blue-900/80 text-white flex items-center justify-center shrink-0">
-                    <BookOpen className="w-4 h-4" />
+                  <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/70 border border-blue-200/80 dark:border-blue-800/70 flex items-center justify-center shrink-0">
+                    <Vector3DAssistant size={22} />
                   </div>
                   <div className="min-w-0">
                     <h2 className="font-serif text-sm sm:text-base font-semibold tracking-tight text-zinc-950 dark:text-zinc-50 truncate">
@@ -543,7 +544,7 @@ export function PscChatbot({
                                 role="alert"
                                 className="mt-2 rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50/80 dark:bg-red-950/40 px-3 py-2 text-xs text-red-800 dark:text-red-300 flex items-start gap-2"
                               >
-                                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400" />
+                                <Vector3DError size={18} className="mt-0.5" />
                                 <span className="leading-relaxed">
                                   {msg.error}
                                 </span>
@@ -593,9 +594,9 @@ export function PscChatbot({
                       scrollToBottom('smooth');
                     }}
                     aria-label="Scroll to latest response"
-                    className="inline-flex items-center gap-1 h-8 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white/95 dark:bg-zinc-900/95 text-xs font-medium text-zinc-700 dark:text-zinc-200 shadow-md cursor-pointer"
+                    className="group inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white/95 dark:bg-zinc-900/95 text-xs font-medium text-zinc-700 dark:text-zinc-200 shadow-md cursor-pointer"
                   >
-                    <ArrowDown className="w-3.5 h-3.5" />
+                    <Vector3DPointer direction="down" tone="blue" size={14} interactive />
                     <span>Latest</span>
                   </button>
                 </div>

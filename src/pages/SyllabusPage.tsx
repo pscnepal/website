@@ -5,7 +5,6 @@ import {
   Bookmark,
   BookOpen,
   Check,
-  CheckCircle2,
   ChevronDown,
   ChevronRight,
   Clock,
@@ -15,7 +14,6 @@ import {
   Play,
   RotateCcw,
   Search,
-  Target,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -26,6 +24,10 @@ import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { PageTransition } from '../components/layout/PageTransition';
 import { AssessmentFormatNav } from '../components/quiz/AssessmentFormatNav';
+import {
+  Vector3DSuccess,
+  Vector3DTarget,
+} from '../components/vectors/Mini3DVectors';
 import {
   getActivePhasePapers,
   getCadreSyllabusById,
@@ -515,12 +517,12 @@ export function SyllabusPage() {
                 >
                   {isTargetCadre ? (
                     <>
-                      <CheckCircle2 className="w-3.5 h-3.5" />
+                      <Vector3DSuccess size={16} />
                       <span>Active Target Post</span>
                     </>
                   ) : (
                     <>
-                      <Target className="w-3.5 h-3.5" />
+                      <Vector3DTarget size={16} />
                       <span>Set as Target Post</span>
                     </>
                   )}

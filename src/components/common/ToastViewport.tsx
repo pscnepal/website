@@ -1,81 +1,77 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  AlertCircle,
-  AlertTriangle,
-  CheckCircle2,
-  Info,
-  X,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   toast,
   type ToastItem,
   type ToastVariant,
 } from '../../services/toastService';
+import {
+  Vector3DError,
+  Vector3DInfo,
+  Vector3DSuccess,
+  Vector3DWarning,
+  type Mini3DVectorProps,
+} from '../vectors/Mini3DVectors';
 
 const VARIANT_STYLES: Record<
   ToastVariant,
   {
     container: string;
-    iconWrap: string;
     title: string;
     message: string;
     closeBtn: string;
     actionBtn: string;
-    Icon: typeof CheckCircle2;
+    Icon: (props: Mini3DVectorProps) => React.ReactElement;
     defaultLabel: string;
   }
 > = {
   success: {
     container:
       'bg-white dark:bg-zinc-900 border-emerald-200 dark:border-emerald-800/80 shadow-lg shadow-zinc-950/5 dark:shadow-black/40',
-    iconWrap: 'text-emerald-600 dark:text-emerald-400',
     title: 'text-zinc-950 dark:text-zinc-50',
     message: 'text-zinc-600 dark:text-zinc-300',
     closeBtn:
       'text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800',
     actionBtn:
       'text-emerald-700 dark:text-emerald-400 hover:underline underline-offset-4',
-    Icon: CheckCircle2,
+    Icon: Vector3DSuccess,
     defaultLabel: 'Success',
   },
   error: {
     container:
       'bg-white dark:bg-zinc-900 border-crimson-200 dark:border-crimson-800/80 shadow-lg shadow-zinc-950/5 dark:shadow-black/40',
-    iconWrap: 'text-crimson-600 dark:text-crimson-400',
     title: 'text-zinc-950 dark:text-zinc-50',
     message: 'text-zinc-600 dark:text-zinc-300',
     closeBtn:
       'text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800',
     actionBtn:
       'text-crimson-700 dark:text-crimson-400 hover:underline underline-offset-4',
-    Icon: AlertCircle,
+    Icon: Vector3DError,
     defaultLabel: 'Error',
   },
   warning: {
     container:
       'bg-white dark:bg-zinc-900 border-amber-200 dark:border-amber-800/80 shadow-lg shadow-zinc-950/5 dark:shadow-black/40',
-    iconWrap: 'text-amber-600 dark:text-amber-400',
     title: 'text-zinc-950 dark:text-zinc-50',
     message: 'text-zinc-600 dark:text-zinc-300',
     closeBtn:
       'text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800',
     actionBtn:
       'text-amber-700 dark:text-amber-400 hover:underline underline-offset-4',
-    Icon: AlertTriangle,
+    Icon: Vector3DWarning,
     defaultLabel: 'Warning',
   },
   info: {
     container:
       'bg-white dark:bg-zinc-900 border-blue-200 dark:border-blue-800/80 shadow-lg shadow-zinc-950/5 dark:shadow-black/40',
-    iconWrap: 'text-blue-600 dark:text-blue-400',
     title: 'text-zinc-950 dark:text-zinc-50',
     message: 'text-zinc-600 dark:text-zinc-300',
     closeBtn:
       'text-zinc-400 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800',
     actionBtn:
       'text-blue-700 dark:text-blue-400 hover:underline underline-offset-4',
-    Icon: Info,
+    Icon: Vector3DInfo,
     defaultLabel: 'Notice',
   },
 };
@@ -137,10 +133,7 @@ function ToastCard({
       onBlur={() => setIsPaused(false)}
       className={`pointer-events-auto w-full rounded-xl border p-3.5 flex items-start gap-3 ${style.container}`}
     >
-      <IconComponent
-        className={`w-4 h-4 shrink-0 mt-0.5 ${style.iconWrap}`}
-        aria-hidden="true"
-      />
+      <IconComponent size={22} className="mt-0.5" />
 
       <div className="flex-1 min-w-0 space-y-1">
         {item.title && (

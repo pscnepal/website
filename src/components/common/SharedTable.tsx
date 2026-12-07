@@ -9,6 +9,7 @@ import {
 import type { ColumnDef, SharedTableProps } from '../../types/common';
 import { ActionButton } from './ActionButton';
 import { SharedSearchSelect } from './SharedSearchSelect';
+import { Vector3DSearchEmpty } from '../vectors/Mini3DVectors';
 
 export type { ColumnDef, SharedTableProps };
 
@@ -140,8 +141,11 @@ export function SharedTable<T>({
   if (data.length === 0) {
     return (
       <div
-        className={`py-12 px-4 text-center border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl space-y-2 bg-white dark:bg-zinc-900 ${className}`}
+        className={`py-12 px-4 text-center border border-dashed border-zinc-200 dark:border-zinc-800 rounded-xl space-y-2.5 bg-white dark:bg-zinc-900 ${className}`}
       >
+        <div className="flex justify-center">
+          <Vector3DSearchEmpty size={40} />
+        </div>
         <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">
           {emptyMessage}
         </p>

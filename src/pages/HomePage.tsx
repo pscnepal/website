@@ -5,7 +5,6 @@ import {
   BookOpen,
   Clock,
   FileText,
-  Flame,
   LayoutDashboard,
   Moon,
   PenLine,
@@ -58,6 +57,16 @@ import { soundService } from '../services/soundService';
 import { formatCompactDuration } from '../utils/pdfHelpers';
 import { HimalayanLandscapeVector } from '../components/vectors/HimalayanLandscapeVector';
 import {
+  Vector3DBook,
+  Vector3DFlame,
+  Vector3DPenScroll,
+  Vector3DPointer,
+  Vector3DQuizCard,
+  Vector3DRubricScale,
+  Vector3DTarget,
+  Vector3DTimer,
+} from '../components/vectors/Mini3DVectors';
+import {
   HOME_FAQ_HEADER,
   HOME_FAQS,
   HOME_HERO_CONTENT,
@@ -69,6 +78,16 @@ import {
   PAIRED_STUDY_TRACKS,
 } from '../data/homeContentData';
 import { SITE_CONFIG } from '../data/siteConfig';
+
+const PILLAR_3D_VECTORS: Record<string, typeof Vector3DBook> = {
+  syllabus: Vector3DTarget,
+  materials: Vector3DBook,
+  quiz: Vector3DQuizCard,
+  written: Vector3DPenScroll,
+  simulate: Vector3DTimer,
+  progress: Vector3DRubricScale,
+  'current-affairs': Vector3DFlame,
+};
 
 export function HomePage() {
   const dispatch = useAppDispatch();
@@ -279,17 +298,17 @@ export function HomePage() {
 
                 <Link
                   to={`/syllabus/${activeCadre.id}`}
-                  className="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-zinc-900 text-sm font-medium text-blue-800 dark:text-blue-200 hover:bg-blue-50/70 dark:hover:bg-blue-950/50 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="group inline-flex items-center justify-center gap-2 h-11 px-5 rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-zinc-900 text-sm font-medium text-blue-800 dark:text-blue-200 hover:bg-blue-50/70 dark:hover:bg-blue-950/50 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   <span>Explore {activeCadre.shortTitle} Syllabus</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <Vector3DPointer direction="right" tone="blue" size={16} interactive />
                 </Link>
 
                 <Link
                   to="/current-affairs"
-                  className="inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-amber-300 dark:border-amber-800/80 bg-amber-50/70 dark:bg-amber-950/40 text-sm font-medium text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-amber-900/50 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="group inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl border border-amber-300 dark:border-amber-800/80 bg-amber-50/70 dark:bg-amber-950/40 text-sm font-medium text-amber-900 dark:text-amber-200 hover:bg-amber-100/70 dark:hover:bg-amber-900/50 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
-                  <Flame className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                  <Vector3DFlame size={18} interactive />
                   <span>{HOME_HERO_CONTENT.affairsButtonLabel}</span>
                 </Link>
 
@@ -309,8 +328,9 @@ export function HomePage() {
             <div className="lg:col-span-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 flex flex-col justify-between gap-5">
               <div className="space-y-3">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                    Target Examination Cadre
+                  <p className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                    <Vector3DTarget size={18} />
+                    <span>Target Examination Cadre</span>
                   </p>
                   <span className="text-xs font-mono tabular-nums text-zinc-500 dark:text-zinc-400">
                     {activeCadreUnitStats.done}/{activeCadreUnitStats.total}{' '}
@@ -541,6 +561,7 @@ export function HomePage() {
                 progress: 'Mastery & study analytics',
                 'current-affairs': `Daily · Weekly · Monthly · ${currentAffairsMcqCount} MCQs · Written Q&As · PDFs`,
               };
+              const PillarVector = PILLAR_3D_VECTORS[pillar.id] ?? Vector3DBook;
 
               if (pillar.spanWide) {
                 return (
@@ -566,9 +587,9 @@ export function HomePage() {
                           )}
                           <span>{badgeById[pillar.id]}</span>
                         </div>
-                        <h3 className="mt-2 font-serif text-fluid-h3 font-semibold text-zinc-950 dark:text-zinc-50 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors flex items-center gap-2">
+                        <h3 className="mt-2 font-serif text-fluid-h3 font-semibold text-zinc-950 dark:text-zinc-50 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors flex items-center gap-2.5">
+                          <PillarVector size={24} interactive />
                           <span>{pillar.title}</span>
-                          <Flame className="w-4 h-4 text-amber-500" />
                         </h3>
                         <p className="mt-1.5 text-fluid-body text-zinc-600 dark:text-zinc-400 max-w-3xl">
                           {pillar.description}
@@ -576,9 +597,9 @@ export function HomePage() {
                       </div>
                       {pillar.ctaLabel && (
                         <div className="shrink-0 flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-3 py-1.5 rounded-lg border border-amber-200 dark:border-amber-800">
+                          <span className="inline-flex items-center gap-2 text-xs font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-3 py-1.5 rounded-lg border border-amber-200 dark:border-amber-800">
                             <span>{pillar.ctaLabel}</span>
-                            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                            <Vector3DPointer direction="right" tone="amber" size={14} interactive />
                           </span>
                         </div>
                       )}
@@ -594,16 +615,19 @@ export function HomePage() {
                   className="group rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 sm:p-6 flex flex-col justify-between gap-4 hover:border-blue-700/45 dark:hover:border-blue-400/45 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   <div>
-                    <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
-                      <span className="font-semibold text-crimson-700 dark:text-crimson-400">
-                        {pillar.order}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span>{badgeById[pillar.id]}</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400 font-mono tabular-nums">
+                        <span className="font-semibold text-crimson-700 dark:text-crimson-400">
+                          {pillar.order}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>{badgeById[pillar.id]}</span>
+                      </div>
+                      <PillarVector size={24} interactive />
                     </div>
-                    <h3 className="mt-2 font-serif text-fluid-h3 font-semibold text-zinc-950 dark:text-zinc-50 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors flex items-center justify-between gap-2">
+                    <h3 className="mt-2.5 font-serif text-fluid-h3 font-semibold text-zinc-950 dark:text-zinc-50 group-hover:text-blue-700 dark:group-hover:text-blue-400 transition-colors flex items-center justify-between gap-2">
                       <span>{pillar.title}</span>
-                      <ArrowRight className="w-4 h-4 text-zinc-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                      <Vector3DPointer direction="right" tone="blue" size={16} interactive />
                     </h3>
                     <p className="mt-1.5 text-fluid-body text-zinc-600 dark:text-zinc-400">
                       {pillar.description}

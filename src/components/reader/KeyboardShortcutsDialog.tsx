@@ -5,6 +5,7 @@ import {
   READER_SHORTCUTS_INTRO,
 } from '../../data/featuresContentData';
 import type { KeyboardShortcutsDialogProps } from '../../types/reader';
+import { Vector3DKeyboard } from '../vectors/Mini3DVectors';
 
 export function KeyboardShortcutsDialog({
   open,
@@ -38,16 +39,19 @@ export function KeyboardShortcutsDialog({
             className="relative z-10 w-full max-w-md rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-6"
           >
             <div className="flex items-center justify-between gap-4 pb-4 border-b border-zinc-200 dark:border-zinc-800">
-              <div>
-                <h2
-                  id="shortcuts-dialog-title"
-                  className="font-serif text-lg font-semibold text-zinc-900 dark:text-zinc-100"
-                >
-                  {READER_SHORTCUTS_INTRO.dialogTitle}
-                </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  {READER_SHORTCUTS_INTRO.dialogSubtitle}
-                </p>
+              <div className="flex items-center gap-3">
+                <Vector3DKeyboard size={28} />
+                <div>
+                  <h2
+                    id="shortcuts-dialog-title"
+                    className="font-serif text-lg font-semibold text-zinc-900 dark:text-zinc-100"
+                  >
+                    {READER_SHORTCUTS_INTRO.dialogTitle}
+                  </h2>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    {READER_SHORTCUTS_INTRO.dialogSubtitle}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"

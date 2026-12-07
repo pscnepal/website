@@ -7,10 +7,9 @@ import {
   Clock,
   PenLine,
   RotateCcw,
-  Scale,
   Trash2,
-  Trophy,
 } from 'lucide-react';
+import { Vector3DRubricScale, Vector3DTrophy } from '../components/vectors/Mini3DVectors';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { Footer } from '../components/layout/Footer';
@@ -738,7 +737,7 @@ export function ProgressPage() {
                 to="/leaderboard"
                 className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors whitespace-nowrap shrink-0"
               >
-                <Trophy className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                <Vector3DTrophy size={16} />
                 <span>Public Leaderboard</span>
               </Link>
 
@@ -1174,8 +1173,8 @@ export function ProgressPage() {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
               <div>
-                <h2 className="font-serif text-fluid-h2 font-semibold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
-                  <Scale className="w-5 h-5 text-blue-600" />
+                <h2 className="font-serif text-fluid-h2 font-semibold text-zinc-950 dark:text-zinc-50 flex items-center gap-2.5">
+                  <Vector3DRubricScale size={24} className="shrink-0" />
                   <span>लिखित उत्तर रुब्रिक स्व-मूल्याङ्कन (Written Answer Rubric Track)</span>
                 </h2>
                 <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
@@ -1187,7 +1186,7 @@ export function ProgressPage() {
                 to="/evaluator"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline underline-offset-4 whitespace-nowrap shrink-0"
               >
-                <Scale className="w-3.5 h-3.5" />
+                <Vector3DRubricScale size={16} />
                 <span>Open Evaluator Studio</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -1221,7 +1220,7 @@ export function ProgressPage() {
                         {evalSummary.avgPercentage >= 70 ? 'Topper Tier' : evalSummary.avgPercentage >= 55 ? 'Competitive Pass' : 'Needs Practice'}
                       </div>
                     </div>
-                    <Trophy className="w-6 h-6 text-amber-500 shrink-0" />
+                    <Vector3DTrophy size={28} interactive />
                   </div>
                 </div>
 
@@ -1239,8 +1238,10 @@ export function ProgressPage() {
                 </div>
               </div>
             ) : (
-              <div className="p-6 rounded-2xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 text-center space-y-2">
-                <Scale className="w-8 h-8 text-zinc-400 mx-auto" />
+              <div className="p-6 rounded-2xl bg-zinc-50 dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 text-center space-y-2.5">
+                <div className="flex justify-center">
+                  <Vector3DRubricScale size={36} interactive />
+                </div>
                 <h4 className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
                   No Written Answer Evaluations Yet
                 </h4>

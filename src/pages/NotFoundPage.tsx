@@ -1,8 +1,8 @@
-import { ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { PageTransition } from '../components/layout/PageTransition';
+import { Vector3DCompass, Vector3DPointer } from '../components/vectors/Mini3DVectors';
 import { NOT_FOUND_CONTENT } from '../data/legalContentData';
 
 export function NotFoundPage() {
@@ -13,6 +13,9 @@ export function NotFoundPage() {
       <PageTransition>
         <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-20">
           <div className="max-w-md text-center">
+            <div className="flex justify-center mb-4">
+              <Vector3DCompass size={48} interactive />
+            </div>
             <p className="font-mono text-xs font-medium text-zinc-400 dark:text-zinc-500">
               {NOT_FOUND_CONTENT.code}
             </p>
@@ -25,9 +28,9 @@ export function NotFoundPage() {
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Link
                 to={NOT_FOUND_CONTENT.primaryCtaTo}
-                className="inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-crimson-700 text-white hover:bg-crimson-800 dark:bg-crimson-600 dark:text-white dark:hover:bg-crimson-500 text-sm font-medium transition-colors whitespace-nowrap shrink-0"
+                className="group inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-crimson-700 text-white hover:bg-crimson-800 dark:bg-crimson-600 dark:text-white dark:hover:bg-crimson-500 text-sm font-medium transition-colors whitespace-nowrap shrink-0"
               >
-                <ArrowLeft className="w-4 h-4" />
+                <Vector3DPointer direction="left" tone="zinc" size={16} interactive />
                 <span>{NOT_FOUND_CONTENT.primaryCtaLabel}</span>
               </Link>
               <Link

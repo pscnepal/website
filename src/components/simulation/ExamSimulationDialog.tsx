@@ -13,7 +13,6 @@ import {
   FileText,
   RotateCcw,
   X,
-  XCircle,
 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -54,6 +53,11 @@ import { toast } from '../../services/toastService';
 import { trackAnalyticsEvent } from '../../services/analyticsService';
 import { formatUserFriendlyError } from '../../utils/errorHelpers';
 import { FlagReasonModal } from '../common/FlagReasonModal';
+import {
+  Vector3DError,
+  Vector3DSuccess,
+  Vector3DWarning,
+} from '../vectors/Mini3DVectors';
 import type {
   BookletKey,
   ExamSimulationDialogProps,
@@ -863,8 +867,8 @@ function OmrHallDialogInner({
                 transition={{ duration: 0.15 }}
                 className="px-3.5 sm:px-6 py-2.5 bg-amber-50/95 dark:bg-amber-950/45 border-t border-amber-200/80 dark:border-amber-800/60 flex flex-wrap items-center justify-between gap-2.5 text-xs"
               >
-                <div className="flex items-center gap-2 text-amber-950 dark:text-amber-200 font-medium">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <div className="flex items-center gap-2.5 text-amber-950 dark:text-amber-200 font-medium">
+                  <Vector3DWarning size={20} />
                   <span>
                     Leave the OMR hall? You have shaded {liveStats.attempted} of{' '}
                     {questions.length} bubbles.
@@ -908,8 +912,8 @@ function OmrHallDialogInner({
                 transition={{ duration: 0.15 }}
                 className="px-3.5 sm:px-6 py-2.5 bg-amber-50/95 dark:bg-amber-950/45 border-t border-amber-200/80 dark:border-amber-800/60 flex flex-wrap items-center justify-between gap-2.5 text-xs"
               >
-                <div className="flex items-center gap-2 text-amber-950 dark:text-amber-200 font-medium">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                <div className="flex items-center gap-2.5 text-amber-950 dark:text-amber-200 font-medium">
+                  <Vector3DWarning size={20} />
                   <span>
                     Submit final OMR sheet? ({liveStats.attempted} shaded ·{' '}
                     {liveStats.blank} blank · {liveStats.flagged} flagged)
@@ -955,14 +959,14 @@ function OmrHallDialogInner({
                 <div className="flex items-center gap-2 text-xs font-semibold">
                   {resultDiagnostic.passed ? (
                     <>
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <Vector3DSuccess size={18} />
                       <span className="text-emerald-700 dark:text-emerald-400">
                         QUALIFIED FOR PHASE II WRITTEN EXAMINATION
                       </span>
                     </>
                   ) : (
                     <>
-                      <XCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
+                      <Vector3DError size={18} />
                       <span className="text-red-600 dark:text-red-400">
                         BELOW {preset.passPercent}% PHASE I SCREENING CUTOFF
                       </span>
@@ -1041,7 +1045,7 @@ function OmrHallDialogInner({
               {/* Guessing Impact Insight */}
               {resultDiagnostic.wrong > 0 && (
                 <div className="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-950/50 flex items-start gap-2.5 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <Vector3DWarning size={20} className="mt-0.5" />
                   <p className="leading-relaxed">
                     <span className="font-semibold text-zinc-950 dark:text-zinc-100">
                       OMR Guessing Impact:{' '}

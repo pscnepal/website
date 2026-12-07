@@ -1,4 +1,3 @@
-import { Keyboard } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
   FEATURES_CALLOUT_CONTENT,
@@ -7,6 +6,25 @@ import {
   READER_SHORTCUT_ITEMS,
   READER_SHORTCUTS_INTRO,
 } from '../../data/featuresContentData';
+import {
+  Vector3DBook,
+  Vector3DKeyboard,
+  Vector3DPenScroll,
+  Vector3DPointer,
+  Vector3DQuizCard,
+  Vector3DRubricScale,
+  Vector3DSearchEmpty,
+  Vector3DTimer,
+} from '../vectors/Mini3DVectors';
+
+const FEATURE_3D_VECTORS = [
+  Vector3DBook,
+  Vector3DQuizCard,
+  Vector3DPenScroll,
+  Vector3DTimer,
+  Vector3DRubricScale,
+  Vector3DSearchEmpty,
+];
 
 export function FeatureSection() {
   const guideShortcuts = READER_SHORTCUT_ITEMS.filter((item) => item.showInGuide);
@@ -38,12 +56,12 @@ export function FeatureSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
-          {READER_FEATURE_ITEMS.map((feature) => {
-            const Icon = feature.icon;
+          {READER_FEATURE_ITEMS.map((feature, idx) => {
+            const VectorIcon = FEATURE_3D_VECTORS[idx % FEATURE_3D_VECTORS.length];
             return (
-              <div key={feature.title} className="space-y-2.5">
+              <div key={feature.title} className="group space-y-2.5">
                 <div className="flex items-center gap-2.5 text-zinc-900 dark:text-zinc-100">
-                  <Icon className="w-4 h-4 text-blue-700 dark:text-blue-400 shrink-0" />
+                  <VectorIcon size={24} interactive />
                   <h2 className="text-base font-semibold">
                     <span className="font-mono text-xs font-semibold text-crimson-700 dark:text-crimson-400 mr-1.5">
                       {feature.index}
@@ -64,8 +82,8 @@ export function FeatureSection() {
       <section className="pt-14 border-t border-zinc-200/80 dark:border-zinc-800/80">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-10">
           <div className="max-w-md">
-            <div className="flex items-center gap-2 text-zinc-900 dark:text-zinc-100">
-              <Keyboard className="w-4 h-4 text-blue-700 dark:text-blue-400 shrink-0" />
+            <div className="flex items-center gap-2.5 text-zinc-900 dark:text-zinc-100">
+              <Vector3DKeyboard size={26} interactive />
               <h2 className="font-serif text-fluid-h2 font-semibold">
                 {READER_SHORTCUTS_INTRO.title}
               </h2>
@@ -104,9 +122,10 @@ export function FeatureSection() {
         <div className="flex flex-wrap items-center gap-3 shrink-0">
           <Link
             to={FEATURES_CALLOUT_CONTENT.primaryCtaTo}
-            className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-crimson-700 text-white hover:bg-crimson-800 dark:bg-crimson-600 dark:text-white dark:hover:bg-crimson-500 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+            className="group inline-flex items-center justify-center gap-2 h-9 px-4 rounded-lg bg-crimson-700 text-white hover:bg-crimson-800 dark:bg-crimson-600 dark:text-white dark:hover:bg-crimson-500 text-xs font-medium transition-colors whitespace-nowrap shrink-0"
           >
-            {FEATURES_CALLOUT_CONTENT.primaryCtaLabel}
+            <span>{FEATURES_CALLOUT_CONTENT.primaryCtaLabel}</span>
+            <Vector3DPointer direction="right" tone="zinc" size={14} interactive />
           </Link>
           <Link
             to={FEATURES_CALLOUT_CONTENT.secondaryCtaTo}

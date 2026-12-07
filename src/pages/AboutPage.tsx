@@ -1,13 +1,18 @@
-import {
-  GraduationCap,
-  HeartHandshake,
-  Mail,
-  ShieldCheck,
-} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Footer } from '../components/layout/Footer';
 import { Navbar } from '../components/layout/Navbar';
 import { PageTransition } from '../components/layout/PageTransition';
+import {
+  Vector3DBook,
+  Vector3DFlame,
+  Vector3DMail,
+  Vector3DPenScroll,
+  Vector3DPointer,
+  Vector3DQuizCard,
+  Vector3DShieldCheck,
+  Vector3DTarget,
+  Vector3DTimer,
+} from '../components/vectors/Mini3DVectors';
 import {
   ABOUT_CADRES_HEADER,
   ABOUT_CADRE_SUMMARIES,
@@ -21,6 +26,15 @@ import {
   type AboutMissionCard,
   type AboutPlatformPillar,
 } from '../data/aboutContentData';
+
+const ABOUT_PILLAR_3D = [
+  Vector3DTarget,
+  Vector3DBook,
+  Vector3DQuizCard,
+  Vector3DPenScroll,
+  Vector3DTimer,
+  Vector3DFlame,
+];
 
 const MISSION_ICON_TONE: Record<AboutMissionCard['tone'], string> = {
   blue: 'bg-blue-100 dark:bg-blue-950/70 text-blue-700 dark:text-blue-400',
@@ -101,7 +115,7 @@ export function AboutPage() {
 
               <div className="space-y-4 max-w-3xl">
                 <div className="flex items-center gap-2 text-xs font-mono font-semibold text-blue-700 dark:text-blue-400">
-                  <GraduationCap className="w-3.5 h-3.5 shrink-0" />
+                  <Vector3DTarget size={18} />
                   <span>{ABOUT_HERO_CONTENT.badge}</span>
                 </div>
 
@@ -120,17 +134,17 @@ export function AboutPage() {
           <article className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-16 space-y-16 min-w-0">
             {/* Mission & Vision Grid */}
             <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {ABOUT_MISSION_VISION.map((card) => {
-                const Icon = card.icon;
+              {ABOUT_MISSION_VISION.map((card, idx) => {
+                const CardVector = idx === 0 ? Vector3DTarget : Vector3DBook;
                 return (
                   <div
                     key={card.id}
-                    className="p-6 sm:p-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs space-y-4"
+                    className="group p-6 sm:p-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs space-y-4"
                   >
                     <div
-                      className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${MISSION_ICON_TONE[card.tone]}`}
+                      className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${MISSION_ICON_TONE[card.tone]}`}
                     >
-                      <Icon className="w-5 h-5" />
+                      <CardVector size={26} interactive />
                     </div>
                     <h2 className="font-serif text-fluid-h2 font-semibold text-zinc-950 dark:text-zinc-50">
                       {card.title}
@@ -155,17 +169,17 @@ export function AboutPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                {ABOUT_PLATFORM_PILLARS.map((pillar) => {
-                  const Icon = pillar.icon;
+                {ABOUT_PLATFORM_PILLARS.map((pillar, idx) => {
+                  const PillarVector = ABOUT_PILLAR_3D[idx % ABOUT_PILLAR_3D.length];
                   return (
                     <div
                       key={pillar.id}
-                      className="p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-3"
+                      className="group p-5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 space-y-3"
                     >
                       <div
-                        className={`w-8 h-8 rounded-lg flex items-center justify-center ${PILLAR_ICON_TONE[pillar.tone]}`}
+                        className={`w-9 h-9 rounded-lg flex items-center justify-center ${PILLAR_ICON_TONE[pillar.tone]}`}
                       >
-                        <Icon className="w-4 h-4" />
+                        <PillarVector size={22} interactive />
                       </div>
                       <h3 className="font-semibold text-zinc-900 dark:text-zinc-100 text-sm sm:text-base">
                         {pillar.title}
@@ -175,9 +189,10 @@ export function AboutPage() {
                       </p>
                       <Link
                         to={pillar.to}
-                        className={`inline-flex items-center text-xs font-semibold hover:underline pt-1 ${PILLAR_LINK_TONE[pillar.tone]}`}
+                        className={`inline-flex items-center gap-1.5 text-xs font-semibold hover:underline pt-1 ${PILLAR_LINK_TONE[pillar.tone]}`}
                       >
-                        {pillar.linkLabel}
+                        <span>{pillar.linkLabel}</span>
+                        <Vector3DPointer direction="right" tone="blue" size={14} interactive />
                       </Link>
                     </div>
                   );
@@ -237,7 +252,7 @@ export function AboutPage() {
             {/* Academic & Editorial Integrity */}
             <section className="p-6 sm:p-8 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-zinc-900/40 space-y-4">
               <div className="flex items-center gap-2.5 text-zinc-900 dark:text-zinc-100 font-semibold">
-                <ShieldCheck className="w-5 h-5 text-blue-700 dark:text-blue-400" />
+                <Vector3DShieldCheck size={24} />
                 <span>{ABOUT_EDITORIAL_INTEGRITY.title}</span>
               </div>
               <p className="text-fluid-body text-zinc-600 dark:text-zinc-400 leading-relaxed">
@@ -252,7 +267,7 @@ export function AboutPage() {
                   to="/contact"
                   className="inline-flex items-center gap-1.5 text-blue-700 dark:text-blue-400 hover:underline"
                 >
-                  <Mail className="w-3.5 h-3.5" />
+                  <Vector3DMail size={16} />
                   <span>{ABOUT_EDITORIAL_INTEGRITY.reportErrataLabel}</span>
                 </Link>
                 <span className="text-zinc-300 dark:text-zinc-700" aria-hidden="true">·</span>
@@ -269,7 +284,7 @@ export function AboutPage() {
             <section className="p-6 sm:p-8 rounded-2xl border border-blue-200/80 dark:border-blue-900/50 bg-blue-50/50 dark:bg-blue-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="space-y-1.5">
                 <div className="flex items-center gap-2 text-blue-800 dark:text-blue-300 font-semibold text-sm">
-                  <HeartHandshake className="w-4 h-4" />
+                  <Vector3DMail size={20} />
                   <span>{ABOUT_CONTACT_CTA.title}</span>
                 </div>
                 <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">

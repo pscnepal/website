@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { AlertCircle, Flag, X } from 'lucide-react';
+import { Flag, X } from 'lucide-react';
 import { QUICK_FLAG_REASONS } from '../../data/siteConfig';
 import type {
   FlagReasonModalProps,
   FlagReasonTargetQuestion,
 } from '../../types/common';
 import { ActionButton } from './ActionButton';
+import { Vector3DError, Vector3DFlag } from '../vectors/Mini3DVectors';
 
 export { QUICK_FLAG_REASONS, type FlagReasonTargetQuestion };
 
@@ -92,8 +93,8 @@ export function FlagReasonModal({
       >
         <div className="flex items-start justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-3">
           <div className="flex items-start gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 flex items-center justify-center shrink-0 mt-0.5">
-              <Flag className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+            <div className="w-9 h-9 rounded-lg bg-amber-50/80 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-800/70 flex items-center justify-center shrink-0 mt-0.5">
+              <Vector3DFlag size={24} />
             </div>
             <div className="min-w-0">
               <h3
@@ -199,7 +200,7 @@ export function FlagReasonModal({
           />
           {validationError && (
             <p className="flex items-center gap-1.5 text-xs text-red-600 dark:text-red-400">
-              <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+              <Vector3DError size={16} />
               <span>{validationError}</span>
             </p>
           )}

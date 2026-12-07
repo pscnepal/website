@@ -1,6 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
-  AlertTriangle,
   BookOpen,
   Check,
   CheckCircle2,
@@ -22,6 +21,7 @@ import {
   Trash2,
   Trophy,
 } from 'lucide-react';
+import { Vector3DTrophy, Vector3DWarning } from '../components/vectors/Mini3DVectors';
 import { AnimatePresence } from 'motion/react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
@@ -638,8 +638,8 @@ export function WrittenEvaluatorPage() {
                   </div>
 
                   {remainingSeconds === 0 && (
-                    <span className="text-crimson-600 font-semibold flex items-center gap-1">
-                      <AlertTriangle className="w-3.5 h-3.5" /> Time Up! Submit for evaluation.
+                    <span className="text-crimson-600 font-semibold flex items-center gap-1.5">
+                      <Vector3DWarning size={16} /> Time Up! Submit for evaluation.
                     </span>
                   )}
                 </div>
@@ -953,7 +953,7 @@ export function WrittenEvaluatorPage() {
                 {/* Merit Level Classification */}
                 <div className="p-4 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 flex items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <Trophy className="w-8 h-8 text-amber-500 shrink-0" />
+                    <Vector3DTrophy size={34} interactive />
                     <div>
                       <div className="text-xs text-zinc-500">Merit Benchmark Grade:</div>
                       <div className="text-base font-serif font-bold text-blue-950 dark:text-blue-200">
