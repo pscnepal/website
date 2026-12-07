@@ -29,11 +29,6 @@ import type {
   WrittenQuestionProgress,
 } from '../types';
 
-export function sanitizeFirestoreId(raw: string, fallbackPrefix = 'item'): string {
-  const cleaned = raw.trim().replace(/[/\\]+/g, '__');
-  return cleaned || `${fallbackPrefix}_${Date.now()}`;
-}
-
 export function clearEnsuredProfileCache(_userId?: string): void {
   // No-op: backend handles user profile bootstrap idempotently
 }
