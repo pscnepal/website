@@ -4,7 +4,7 @@ import {
   QUIZ_DECKS,
 } from '../data/quizData';
 import { WRITTEN_QUESTIONS } from '../data/writtenQuestionsData';
-import { auth } from '../lib/firebase';
+import { auth } from '../lib/authSession';
 import type {
   BulkImportSummary,
   CloudQuizQuestionOverride,

@@ -304,8 +304,10 @@ export function isExternalHttpUrl(rawUrl: string): boolean {
   }
 }
 
+import { BACKEND_API_BASE } from '../app/api/backendClient';
+
 export function getProxyPdfUrl(externalUrl: string): string {
-  return `/api/pdf-proxy?url=${encodeURIComponent(externalUrl)}`;
+  return `${BACKEND_API_BASE}/pdf-proxy?url=${encodeURIComponent(externalUrl)}`;
 }
 
 export function getLocalFallbackPdfUrl(url: string): string | null {

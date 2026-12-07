@@ -19,7 +19,7 @@ import readerReducer from '../features/reader/readerSlice';
 import settingsReducer from '../features/settings/settingsSlice';
 import workspaceReducer from '../features/workspace/workspaceSlice';
 import writtenReducer from '../features/written/writtenSlice';
-import { auth } from '../lib/firebase';
+import { auth } from '../lib/authSession';
 import {
   clearUserQuizAttemptsInFirestore,
   clearUserReactionsInFirestore,

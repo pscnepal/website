@@ -2,7 +2,7 @@ import {
   fetchBaseQuery,
   type BaseQueryFn,
 } from '@reduxjs/toolkit/query/react';
-import { auth } from '../../lib/firebase';
+import { auth } from '../../lib/authSession';
 import type {
   AppBaseQueryArgs,
   AppBaseQueryError,

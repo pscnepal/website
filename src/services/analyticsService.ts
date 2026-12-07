@@ -1,5 +1,3 @@
-import firebaseConfig from '../../firebase-applet-config.json';
-
 type AnalyticsParamValue = string | number | boolean | undefined;
 type AnalyticsParams = Record<string, AnalyticsParamValue>;
 
@@ -24,12 +22,7 @@ function resolveMeasurementId(): string | null {
     typeof import.meta !== 'undefined'
       ? import.meta.env?.VITE_GA_MEASUREMENT_ID?.trim()
       : undefined;
-  const configId =
-    typeof firebaseConfig?.measurementId === 'string'
-      ? firebaseConfig.measurementId.trim()
-      : undefined;
-
-  const candidate = envId || configId || DEFAULT_MEASUREMENT_ID;
+  const candidate = envId || DEFAULT_MEASUREMENT_ID;
   if (
     !candidate ||
     PLACEHOLDER_IDS.has(candidate.toUpperCase()) ||

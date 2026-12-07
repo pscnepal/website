@@ -1,5 +1,5 @@
 import { READING_MATERIAL_CATEGORIES } from '../data/readingMaterials';
-import { auth } from '../lib/firebase';
+import { auth } from '../lib/authSession';
 import type {
   CloudMaterialOverride,
   FlatReadingMaterial,

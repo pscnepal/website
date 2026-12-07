@@ -31,6 +31,7 @@ import type {
   InquiryStatus,
   UpdateAdminUserDetailsInput,
 } from '../../types';
+import { backendRequest } from './backendClient';
 import { appBaseQuery } from './baseQuery';
 
 export const pscApi = createApi({
@@ -48,6 +49,14 @@ export const pscApi = createApi({
     'AdminInquiries',
     'AdminUsers',
     'RemoteAsset',
+    'Leaderboard',
+    'QuizAttempts',
+    'SimulationRuns',
+    'Workspace',
+    'WrittenProgress',
+    'WrittenEvaluations',
+    'Resources',
+    'AdminAnalytics',
   ],
   endpoints: (builder) => ({
     // -----------------------------------------------------------------------
@@ -274,6 +283,301 @@ export const pscApi = createApi({
       }),
       invalidatesTags: ['AdminUsers'],
     }),
+
+    // -----------------------------------------------------------------------
+    // Node.js / Express Backend REST Endpoints (/api/v1/*)
+    // -----------------------------------------------------------------------
+    getBackendHealth: builder.query<
+      {
+        status: 'ok';
+        service: string;
+        environment: string;
+        uptimeSeconds: number;
+        timestamp: string;
+      },
+      void
+    >({
+      query: () => ({
+        kind: 'firestore',
+        operation: 'backend:health',
+        run: () => backendRequest('/health'),
+      }),
+    }),
+
+    bootstrapBackendUser: builder.mutation<CloudUserDirectoryEntry, void>({
+      query: () => ({
+        kind: 'firestore',
+        operation: 'backend:bootstrapUser',
+        run: () =>
+          backendRequest<CloudUserDirectoryEntry>('/users/bootstrap', {
+            method: 'POST',
+          }),
+      }),
+    }),
+
+    getPublicLeaderboard: builder.query<
+      Record<string, unknown>[],
+      { limit?: number; cadreId?: string } | void
+    >({
+      query: (params) => ({
+        kind: 'firestore',
+        operation: 'backend:getPublicLeaderboard',
+        run: () => {
+          const qs = new URLSearchParams();
+          if (params?.limit) qs.set('limit', String(params.limit));
+          if (params?.cadreId) qs.set('cadreId', params.cadreId);
+          const suffix = qs.toString() ? `?${qs.toString()}` : '';
+          return backendRequest<Record<string, unknown>[]>(
+            `/leaderboard${suffix}`
+          );
+        },
+      }),
+      providesTags: ['Leaderboard'],
+    }),
+
+    getOwnLeaderboard: builder.query<Record<string, unknown> | null, void>({
+      query: () => ({
+        kind: 'firestore',
+        operation: 'backend:getOwnLeaderboard',
+        run: () => backendRequest('/leaderboard/me'),
+      }),
+      providesTags: ['Leaderboard'],
+    }),
+
+    upsertOwnLeaderboard: builder.mutation<
+      Record<string, unknown>,
+      Record<string, unknown>
+    >({
+      query: (body) => ({
+        kind: 'firestore',
+        operation: 'backend:upsertOwnLeaderboard',
+        run: () =>
+          backendRequest('/leaderboard/me', {
+            method: 'PUT',
+            body: JSON.stringify(body),
+          }),
+      }),
+      invalidatesTags: ['Leaderboard'],
+    }),
+
+    updateLeaderboardVisibility: builder.mutation<
+      { isPublic: boolean },
+      { isPublic: boolean }
+    >({
+      query: (body) => ({
+        kind: 'firestore',
+        operation: 'backend:updateLeaderboardVisibility',
+        run: () =>
+          backendRequest('/leaderboard/me/visibility', {
+            method: 'PATCH',
+            body: JSON.stringify(body),
+          }),
+      }),
+      invalidatesTags: ['Leaderboard'],
+    }),
+
+    getQuizAttempts: builder.query<
+      Record<string, unknown>[],
+      { limit?: number } | void
+    >({
+      query: (params) => ({
+        kind: 'firestore',
+        operation: 'backend:getQuizAttempts',
+        run: () => {
+          const suffix = params?.limit ? `?limit=${params.limit}` : '';
+          return backendRequest(`/assessments/quiz-attempts${suffix}`);
+        },
+      }),
+      providesTags: ['QuizAttempts'],
+    }),
+
+    createQuizAttempt: builder.mutation<
+      Record<string, unknown>,
+      Record<string, unknown>
+    >({
+      query: (body) => ({
+        kind: 'firestore',
+        operation: 'backend:createQuizAttempt',
+        run: () =>
+          backendRequest('/assessments/quiz-attempts', {
+            method: 'POST',
+            body: JSON.stringify(body),
+          }),
+      }),
+      invalidatesTags: ['QuizAttempts', 'Leaderboard'],
+    }),
+
+    getSimulationRuns: builder.query<
+      Record<string, unknown>[],
+      { limit?: number } | void
+    >({
+      query: (params) => ({
+        kind: 'firestore',
+        operation: 'backend:getSimulationRuns',
+        run: () => {
+          const suffix = params?.limit ? `?limit=${params.limit}` : '';
+          return backendRequest(`/assessments/simulations${suffix}`);
+        },
+      }),
+      providesTags: ['SimulationRuns'],
+    }),
+
+    createSimulationRun: builder.mutation<
+      Record<string, unknown>,
+      Record<string, unknown>
+    >({
+      query: (body) => ({
+        kind: 'firestore',
+        operation: 'backend:createSimulationRun',
+        run: () =>
+          backendRequest('/assessments/simulations', {
+            method: 'POST',
+            body: JSON.stringify(body),
+          }),
+      }),
+      invalidatesTags: ['SimulationRuns', 'Leaderboard'],
+    }),
+
+    getWorkspaceBundle: builder.query<Record<string, unknown>, void>({
+      query: () => ({
+        kind: 'firestore',
+        operation: 'backend:getWorkspaceBundle',
+        run: () => backendRequest('/workspace'),
+      }),
+      providesTags: ['Workspace'],
+    }),
+
+    upsertWorkspaceSection: builder.mutation<
+      { updated: boolean; section: string },
+      {
+        section: 'preferences' | 'syllabus' | 'bookmarks' | 'flashcards' | 'library';
+        payload: Record<string, unknown>;
+      }
+    >({
+      query: ({ section, payload }) => ({
+        kind: 'firestore',
+        operation: 'backend:upsertWorkspaceSection',
+        run: () =>
+          backendRequest(`/workspace/${section}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+          }),
+      }),
+      invalidatesTags: ['Workspace'],
+    }),
+
+    getWrittenProgress: builder.query<Record<string, unknown>, void>({
+      query: () => ({
+        kind: 'firestore',
+        operation: 'backend:getWrittenProgress',
+        run: () => backendRequest('/written/progress'),
+      }),
+      providesTags: ['WrittenProgress'],
+    }),
+
+    upsertWrittenProgress: builder.mutation<
+      Record<string, unknown>,
+      { questionId: string; payload: Record<string, unknown> }
+    >({
+      query: ({ questionId, payload }) => ({
+        kind: 'firestore',
+        operation: 'backend:upsertWrittenProgress',
+        run: () =>
+          backendRequest(`/written/progress/${encodeURIComponent(questionId)}`, {
+            method: 'PUT',
+            body: JSON.stringify(payload),
+          }),
+      }),
+      invalidatesTags: ['WrittenProgress'],
+    }),
+
+    getWrittenEvaluations: builder.query<Record<string, unknown>[], void>({
+      query: () => ({
+        kind: 'firestore',
+        operation: 'backend:getWrittenEvaluations',
+        run: () => backendRequest('/written/evaluations'),
+      }),
+      providesTags: ['WrittenEvaluations'],
+    }),
+
+    createWrittenEvaluation: builder.mutation<
+      Record<string, unknown>,
+      Record<string, unknown>
+    >({
+      query: (body) => ({
+        kind: 'firestore',
+        operation: 'backend:createWrittenEvaluation',
+        run: () =>
+          backendRequest('/written/evaluations', {
+            method: 'POST',
+            body: JSON.stringify(body),
+          }),
+      }),
+      invalidatesTags: ['WrittenEvaluations', 'Leaderboard'],
+    }),
+
+    getPublicResources: builder.query<
+      Record<string, unknown>[],
+      {
+        resourceType:
+          | 'current-affairs'
+          | 'notices'
+          | 'pyqs'
+          | 'syllabus'
+          | 'flashcards'
+          | 'simulation-presets';
+        cadreId?: string;
+        category?: string;
+        search?: string;
+        limit?: number;
+        offset?: number;
+      }
+    >({
+      query: ({ resourceType, ...params }) => ({
+        kind: 'firestore',
+        operation: 'backend:getPublicResources',
+        run: () => {
+          const qs = new URLSearchParams();
+          if (params.cadreId) qs.set('cadreId', params.cadreId);
+          if (params.category) qs.set('category', params.category);
+          if (params.search) qs.set('search', params.search);
+          if (params.limit) qs.set('limit', String(params.limit));
+          if (params.offset !== undefined) qs.set('offset', String(params.offset));
+          const suffix = qs.toString() ? `?${qs.toString()}` : '';
+          return backendRequest(`/resources/${resourceType}${suffix}`);
+        },
+      }),
+      providesTags: ['Resources'],
+    }),
+
+    sendAssistantChat: builder.mutation<
+      {
+        reply: string;
+        detectedLanguage: 'ne' | 'en';
+        cadreId: string;
+        sources: Array<{ type: string; id: string; title: string }>;
+      },
+      { message: string; cadreId?: string }
+    >({
+      query: (body) => ({
+        kind: 'firestore',
+        operation: 'backend:assistantChat',
+        run: () =>
+          backendRequest('/assistant/chat', {
+            method: 'POST',
+            body: JSON.stringify(body),
+          }),
+      }),
+    }),
+
+    getAdminAnalyticsSummary: builder.query<Record<string, unknown>, void>({
+      query: () => ({
+        kind: 'firestore',
+        operation: 'backend:adminAnalyticsSummary',
+        run: () => backendRequest('/admin/analytics/summary'),
+      }),
+      providesTags: ['AdminAnalytics'],
+    }),
   }),
 });
 
@@ -288,4 +592,23 @@ export const {
   useUpdateAdminUserStatusMutation,
   useUpdateAdminUserDetailsMutation,
   useDeleteAdminUserMutation,
+  useGetBackendHealthQuery,
+  useBootstrapBackendUserMutation,
+  useGetPublicLeaderboardQuery,
+  useGetOwnLeaderboardQuery,
+  useUpsertOwnLeaderboardMutation,
+  useUpdateLeaderboardVisibilityMutation,
+  useGetQuizAttemptsQuery,
+  useCreateQuizAttemptMutation,
+  useGetSimulationRunsQuery,
+  useCreateSimulationRunMutation,
+  useGetWorkspaceBundleQuery,
+  useUpsertWorkspaceSectionMutation,
+  useGetWrittenProgressQuery,
+  useUpsertWrittenProgressMutation,
+  useGetWrittenEvaluationsQuery,
+  useCreateWrittenEvaluationMutation,
+  useGetPublicResourcesQuery,
+  useSendAssistantChatMutation,
+  useGetAdminAnalyticsSummaryQuery,
 } = pscApi;

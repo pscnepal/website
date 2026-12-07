@@ -8,26 +8,6 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import {
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut,
-  type User,
-} from 'firebase/auth';
-import {
-  collection,
-  doc,
-  getDoc,
-  getDocFromCache,
-  getDocs,
-  limit,
-  onSnapshot,
-  query,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-  where,
-} from 'firebase/firestore';
 import { useAppDispatch } from '../app/hooks';
 import { store } from '../app/store';
 import {
@@ -46,7 +26,6 @@ import {
 } from '../features/quiz/quizSlice';
 import type {
   AuthContextValue,
-  QuestionOutcome,
   QuizAttemptRecord,
 } from '../types';
 import {
@@ -72,12 +51,13 @@ import {
 } from '../features/written/writtenSlice';
 import {
   auth,
-  db,
-  googleProvider,
-  handleFirestoreError,
-  OperationType,
-  reportFirestoreSnapshotError,
-} from '../lib/firebase';
+  loginWithEmailSession,
+  refreshSessionFromBackend,
+  registerWithEmailSession,
+  type AppUser,
+} from '../lib/authSession';
+import { backendRequest } from '../app/api/backendClient';
+import { AuthModal } from '../components/auth/AuthModal';
 import { pscApi } from '../app/api/pscApi';
 import { useGoogleAdsConversion } from '../hooks/useGoogleAdsConversion';
 import { trackAnalyticsEvent } from '../services/analyticsService';
@@ -85,9 +65,11 @@ import {
   clearEnsuredProfileCache,
   clearLeaderboardVisibilityCache,
   createContactInquiryInFirestore,
+  createQuizAttemptInFirestore,
   createSimulationRunInFirestore,
   createWrittenEvaluationInFirestore,
   fetchUserContactInquiries,
+  fetchUserQuizAttempts,
   fetchUserSimulationRuns,
   fetchUserWorkspaceBundle,
   fetchUserWrittenEvaluations,
@@ -120,49 +102,18 @@ import {
 export const DASHBOARD_ADMIN_EMAIL = SITE_CONFIG.supportEmail;
 
 export function isDashboardAdminUser(
-  user: User | null | undefined
+  user: AppUser | null | undefined
 ): boolean {
   if (!user || !user.emailVerified || !user.email) {
     return false;
   }
-  return user.email.trim().toLowerCase() === DASHBOARD_ADMIN_EMAIL;
+  return (
+    user.role === 'admin' ||
+    user.email.trim().toLowerCase() === DASHBOARD_ADMIN_EMAIL
+  );
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-const VALID_ID_REGEX = /^[a-zA-Z0-9_-]+$/;
-
-function sanitizeFirestoreId(raw: string, fallbackPrefix: string): string {
-  const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 128);
-  if (cleaned.length > 0 && VALID_ID_REGEX.test(cleaned)) {
-    return cleaned;
-  }
-  return `${fallbackPrefix}-${Date.now()}`;
-}
-
-function buildSanitizedProfileFields(user: User) {
-  const displayName = (
-    user.displayName?.trim() ||
-    user.email?.split('@')[0] ||
-    'PSC Aspirant'
-  ).slice(0, 120);
-
-  const payload: {
-    displayName: string;
-    email?: string;
-    photoURL?: string;
-  } = {
-    displayName,
-  };
-
-  if (user.email && user.email.trim().length > 0) {
-    payload.email = user.email.trim().slice(0, 254);
-  }
-  if (user.photoURL && user.photoURL.trim().length > 0) {
-    payload.photoURL = user.photoURL.trim().slice(0, 512);
-  }
-  return payload;
-}
 
 export class AccountBlockedError extends Error {
   status: 'banned' | 'disabled';
@@ -180,301 +131,29 @@ export class AccountBlockedError extends Error {
   }
 }
 
-async function getDocWithOfflineResilience(userRef: ReturnType<typeof doc>) {
-  try {
-    return await getDoc(userRef);
-  } catch (error) {
-    if (!isFirestoreOfflineError(error)) {
-      throw error;
-    }
-
-    try {
-      return await getDocFromCache(userRef);
-    } catch {
-      // Cache miss; wait briefly in case initial Firestore channel is still connecting
-    }
-
-    if (typeof navigator === 'undefined' || navigator.onLine !== false) {
-      await new Promise((resolve) => setTimeout(resolve, 900));
-      return await getDoc(userRef);
-    }
-
-    throw error;
-  }
-}
-
-export async function ensureUserProfileDoc(user: User): Promise<void> {
-  const userPath = `users/${user.uid}`;
-  const userRef = doc(db, 'users', user.uid);
-  const fields = buildSanitizedProfileFields(user);
-
-  let snap;
-  try {
-    snap = await getDocWithOfflineResilience(userRef);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.GET, userPath);
-  }
-
-  if (!snap.exists()) {
-    try {
-      await setDoc(userRef, {
-        uid: user.uid,
-        ...fields,
-        role: 'aspirant',
-        status: 'active',
-        createdAt: serverTimestamp(),
-        lastLoginAt: serverTimestamp(),
-      });
-    } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, userPath);
-    }
-  } else {
-    const existingData = snap.data() as Record<string, unknown>;
-    const existingStatus = existingData.status;
-    if (existingStatus === 'banned' || existingStatus === 'disabled') {
-      const reason =
-        typeof existingData.statusReason === 'string'
-          ? existingData.statusReason
-          : '';
-      throw new AccountBlockedError(existingStatus, reason);
-    }
-
-    const patch: Record<string, unknown> = {
-      lastLoginAt: serverTimestamp(),
-    };
-    let hasProfileBackfill = false;
-    if (!existingData.displayName && fields.displayName) {
-      patch.displayName = fields.displayName;
-      hasProfileBackfill = true;
-    }
-    if (!existingData.email && fields.email) {
-      patch.email = fields.email;
-      hasProfileBackfill = true;
-    }
-    if (!existingData.photoURL && fields.photoURL) {
-      patch.photoURL = fields.photoURL;
-      hasProfileBackfill = true;
-    }
-
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      return;
-    }
-
-    if (!hasProfileBackfill) {
-      void updateDoc(userRef, patch).catch((error) => {
-        if (!isFirestoreOfflineError(error)) {
-          reportFirestoreSnapshotError(error, OperationType.UPDATE, userPath);
-        }
-      });
-      return;
-    }
-
-    try {
-      await updateDoc(userRef, patch);
-    } catch (error) {
-      handleFirestoreError(error, OperationType.UPDATE, userPath);
-    }
-  }
+export async function ensureUserProfileDoc(_user: AppUser): Promise<void> {
+  await backendRequest('/users/bootstrap', { method: 'POST' });
 }
 
 export async function saveQuizAttemptToFirestore(
-  user: User,
+  user: AppUser,
   attempt: QuizAttemptRecord
 ): Promise<void> {
-  const attemptId = sanitizeFirestoreId(attempt.id, 'attempt');
-  const attemptPath = `users/${user.uid}/quizAttempts/${attemptId}`;
-
-  // Guarantee parent profile doc exists before writing subcollection doc
-  await ensureUserProfileDoc(user);
-
-  const totalQuestions = Math.max(
-    1,
-    Math.min(500, Math.round(attempt.totalQuestions))
-  );
-  const totalMarks = Math.max(
-    0,
-    Math.min(1000, Number(attempt.totalMarks ?? totalQuestions))
-  );
-  const correctCount = Math.max(
-    0,
-    Math.min(totalQuestions, Math.round(attempt.correctCount))
-  );
-  const wrongCount = Math.max(
-    0,
-    Math.min(totalQuestions, Math.round(attempt.wrongCount))
-  );
-  const unansweredCount = Math.max(
-    0,
-    Math.min(totalQuestions, Math.round(attempt.unansweredCount))
-  );
-  const accuracyPercent = Math.max(
-    0,
-    Math.min(100, Number(attempt.accuracyPercent))
-  );
-  const pscNetScore = Math.max(
-    0,
-    Math.min(totalMarks, Number(attempt.pscNetScore))
-  );
-  const durationSeconds = Math.max(
-    0,
-    Math.min(36000, Math.round(attempt.durationSeconds))
-  );
-  const deadlineSeconds = Math.max(
-    1,
-    Math.min(36000, Math.round(attempt.deadlineSeconds))
-  );
-
-  let sanitizedOutcomes: Record<string, QuestionOutcome> | undefined;
-  if (attempt.questionOutcomes && typeof attempt.questionOutcomes === 'object') {
-    const entries = Object.entries(attempt.questionOutcomes).slice(0, 300);
-    const cleaned: Record<string, QuestionOutcome> = {};
-    for (const [qId, outcome] of entries) {
-      if (
-        qId.trim() &&
-        (outcome === 'correct' || outcome === 'wrong' || outcome === 'skipped')
-      ) {
-        cleaned[qId.trim().slice(0, 128)] = outcome;
-      }
-    }
-    if (Object.keys(cleaned).length > 0) {
-      sanitizedOutcomes = cleaned;
-    }
-  }
-
-  try {
-    const attemptDoc: Record<string, unknown> = {
-      id: attemptId,
-      userId: user.uid,
-      deckId: (attempt.deckId || 'quiz').slice(0, 160),
-      deckTitle: (attempt.deckTitle || 'PSC Practice Quiz').slice(0, 220),
-      mode: attempt.mode === 'study' ? 'study' : 'exam',
-      totalQuestions,
-      totalMarks,
-      correctCount,
-      wrongCount,
-      unansweredCount,
-      accuracyPercent,
-      pscNetScore,
-      durationSeconds,
-      deadlineSeconds,
-      timedOut: Boolean(attempt.timedOut),
-      completedAt: (attempt.completedAt || new Date().toISOString()).slice(
-        0,
-        64
-      ),
-      createdAt: serverTimestamp(),
-    };
-    if (sanitizedOutcomes) {
-      attemptDoc.questionOutcomes = sanitizedOutcomes;
-    }
-    await setDoc(doc(db, 'users', user.uid, 'quizAttempts', attemptId), attemptDoc);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.CREATE, attemptPath);
-  }
+  await createQuizAttemptInFirestore(user.uid, attempt);
 }
 
-async function fetchUserQuizAttempts(
-  userId: string
-): Promise<QuizAttemptRecord[]> {
-  if (
-    !auth.currentUser ||
-    !auth.currentUser.emailVerified ||
-    auth.currentUser.uid !== userId
-  ) {
-    return [];
-  }
-  const collectionPath = `users/${userId}/quizAttempts`;
-  try {
-    const q = query(
-      collection(db, 'users', userId, 'quizAttempts'),
-      where('userId', '==', userId),
-      limit(50)
-    );
-    const snapshot = await getDocs(q);
-    return snapshot.docs.map((docSnap) => {
-      const data = docSnap.data();
-      let questionOutcomes: Record<string, QuestionOutcome> | undefined;
-      if (
-        data.questionOutcomes &&
-        typeof data.questionOutcomes === 'object' &&
-        !Array.isArray(data.questionOutcomes)
-      ) {
-        const cleaned: Record<string, QuestionOutcome> = {};
-        for (const [k, v] of Object.entries(
-          data.questionOutcomes as Record<string, unknown>
-        )) {
-          if (v === 'correct' || v === 'wrong' || v === 'skipped') {
-            cleaned[k] = v;
-          }
-        }
-        if (Object.keys(cleaned).length > 0) {
-          questionOutcomes = cleaned;
-        }
-      }
-
-      return {
-        id: String(data.id ?? docSnap.id),
-        deckId: String(data.deckId ?? ''),
-        deckTitle: String(data.deckTitle ?? 'PSC Quiz'),
-        mode: data.mode === 'study' ? 'study' : 'exam',
-        totalQuestions: Number(data.totalQuestions ?? 0),
-        totalMarks:
-          typeof data.totalMarks === 'number' ? data.totalMarks : undefined,
-        correctCount: Number(data.correctCount ?? 0),
-        wrongCount: Number(data.wrongCount ?? 0),
-        unansweredCount: Number(data.unansweredCount ?? 0),
-        accuracyPercent: Number(data.accuracyPercent ?? 0),
-        pscNetScore: Number(data.pscNetScore ?? 0),
-        durationSeconds: Number(data.durationSeconds ?? 0),
-        deadlineSeconds: Number(data.deadlineSeconds ?? 60),
-        timedOut: Boolean(data.timedOut),
-        ...(questionOutcomes ? { questionOutcomes } : {}),
-        completedAt: String(data.completedAt ?? new Date().toISOString()),
-      };
-    });
-  } catch (error) {
-    if (
-      !auth.currentUser ||
-      !auth.currentUser.emailVerified ||
-      auth.currentUser.uid !== userId
-    ) {
-      return [];
-    }
-    handleFirestoreError(error, OperationType.LIST, collectionPath);
-  }
-}
-
-function mapFirebaseAuthError(error: unknown): string {
-  const code =
-    typeof error === 'object' && error !== null && 'code' in error
-      ? String((error as { code?: unknown }).code)
-      : '';
-
-  if (code === 'auth/popup-closed-by-user') {
-    return 'Sign-in window was closed before completing Google login.';
-  }
-  if (code === 'auth/cancelled-popup-request') {
-    return 'A Google sign-in request was already in progress.';
-  }
-  if (code === 'auth/popup-blocked') {
-    return 'Pop-up was blocked by your browser. Please allow pop-ups for this site and try again.';
-  }
-  if (code === 'auth/unauthorized-domain') {
-    return 'This domain is not yet authorized in Firebase Authentication settings.';
-  }
-  if (code === 'auth/network-request-failed') {
-    return 'Network error while connecting to Google Sign-In. Please check your connection.';
-  }
+function mapBackendAuthError(error: unknown): string {
   return error instanceof Error
     ? error.message
-    : 'Unable to sign in with Google right now. Please try again.';
+    : 'Unable to complete authentication right now. Please try again.';
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const dispatch = useAppDispatch();
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const syncedUidRef = useRef<string | null>(null);
   const syncingUidRef = useRef<string | null>(null);
@@ -727,71 +406,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [dispatch]
   );
 
-  // Enforce active account status in real time if admin bans, disables, or deletes a signed-in user
+  // Periodically verify session & active account status against backend
   useEffect(() => {
-    if (!isAuthReady || !user || !user.emailVerified) return;
-    const userPath = `users/${user.uid}`;
-    let hadProfileSnap = false;
-
-    const unsubscribe = onSnapshot(
-      doc(db, 'users', user.uid),
-      (snap) => {
-        if (!snap.exists()) {
-          if (hadProfileSnap) {
-            const msg =
-              'Your account data was removed by an administrator. You have been signed out.';
-            setAuthError(msg);
-            toast.error(msg, {
-              id: 'auth-account-blocked',
-              title: 'Account Removed',
-              duration: 9000,
-            });
-            resetAllLocalAccountData(user.uid);
-            void signOut(auth);
-          }
-          return;
-        }
-
-        hadProfileSnap = true;
-        const data = snap.data();
-        if (data.status === 'banned' || data.status === 'disabled') {
-          const reason =
-            typeof data.statusReason === 'string' ? data.statusReason : '';
-          const blocked = new AccountBlockedError(data.status, reason);
-          setAuthError(blocked.message);
-          toast.error(blocked.message, {
-            id: 'auth-account-blocked',
-            title:
-              data.status === 'banned' ? 'Account Banned' : 'Account Disabled',
-            duration: 9000,
-          });
+    if (!isAuthReady || !user) return;
+    const timer = setInterval(() => {
+      void refreshSessionFromBackend().then((refreshed) => {
+        if (!refreshed) {
           resetAllLocalAccountData(user.uid);
-          void signOut(auth);
         }
-      },
-      (error) => {
-        reportFirestoreSnapshotError(error, OperationType.GET, userPath);
-        if (isFirestoreOfflineError(error)) {
-          toast.warning(
-            'Cloud connection interrupted. Using cached session until reconnected.',
-            { id: 'firebase-offline', title: 'Offline Mode' }
-          );
-          return;
-        }
-        toast.error(
-          formatUserFriendlyError(
-            error,
-            'Unable to verify account status in real time.'
-          ),
-          { id: 'auth-profile-watch-err' }
-        );
-      }
-    );
-    return () => unsubscribe();
+      });
+    }, 60_000);
+    return () => clearInterval(timer);
   }, [isAuthReady, user, resetAllLocalAccountData]);
 
   const syncAuthenticatedUser = useCallback(
-    async (firebaseUser: User) => {
+    async (firebaseUser: AppUser) => {
       if (!firebaseUser.emailVerified) {
         syncedUidRef.current = firebaseUser.uid;
         return;
@@ -1263,7 +892,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             duration: 9000,
           });
           resetAllLocalAccountData(firebaseUser.uid);
-          void signOut(auth);
+          void auth.signOut();
           return;
         }
 
@@ -1315,7 +944,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    const unsubscribe = auth.onAuthStateChanged((firebaseUser) => {
       setUser(firebaseUser);
       setIsAuthReady(true);
 
@@ -1373,43 +1002,82 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setAuthError(null);
   }, []);
 
-  const signInWithGoogle = useCallback(async (): Promise<User | null> => {
+  const signInWithEmail = useCallback(
+    async (email: string, password: string): Promise<AppUser | null> => {
+      setAuthError(null);
+      setIsSigningIn(true);
+      try {
+        const loggedIn = await loginWithEmailSession(email, password);
+        setUser(loggedIn);
+        trackAnalyticsEvent('login', { method: 'email' });
+        toast.success(`Signed in as ${loggedIn.displayName || loggedIn.email}.`, {
+          id: 'auth-status',
+          title: 'Welcome Back',
+        });
+        return loggedIn;
+      } catch (error) {
+        const mapped = mapBackendAuthError(error);
+        setAuthError(mapped);
+        toast.error(mapped, {
+          id: 'auth-err',
+          title: 'Sign-In Unsuccessful',
+        });
+        return null;
+      } finally {
+        setIsSigningIn(false);
+      }
+    },
+    []
+  );
+
+  const registerWithEmail = useCallback(
+    async (
+      email: string,
+      password: string,
+      displayName: string
+    ): Promise<AppUser | null> => {
+      setAuthError(null);
+      setIsSigningIn(true);
+      try {
+        const created = await registerWithEmailSession(email, password, displayName);
+        setUser(created);
+        trackAnalyticsEvent('sign_up', { method: 'email' });
+        trackSignupConversion({ transactionId: created.uid });
+        toast.success(`Welcome, ${created.displayName || created.email}!`, {
+          id: 'auth-status',
+          title: 'Account Created',
+        });
+        return created;
+      } catch (error) {
+        const mapped = mapBackendAuthError(error);
+        setAuthError(mapped);
+        toast.error(mapped, {
+          id: 'auth-err',
+          title: 'Registration Unsuccessful',
+        });
+        return null;
+      } finally {
+        setIsSigningIn(false);
+      }
+    },
+    [trackSignupConversion]
+  );
+
+  const signInWithGoogle = useCallback(async (): Promise<AppUser | null> => {
     setAuthError(null);
-    setIsSigningIn(true);
-    try {
-      const credential = await signInWithPopup(auth, googleProvider);
-      setUser(credential.user);
-      trackAnalyticsEvent('login', { method: 'google' });
-      trackSignupConversion({ transactionId: credential.user.uid });
-      const name =
-        credential.user.displayName || credential.user.email || 'your account';
-      toast.success(`Signed in as ${name}.`, {
-        id: 'auth-status',
-        title: 'Welcome Back',
-      });
-      return credential.user;
-    } catch (error) {
-      const mapped = mapFirebaseAuthError(error);
-      setAuthError(mapped);
-      toast.error(mapped, {
-        id: 'auth-err',
-        title: 'Sign-In Unsuccessful',
-      });
-      return null;
-    } finally {
-      setIsSigningIn(false);
-    }
-  }, [trackSignupConversion]);
+    setIsAuthModalOpen(true);
+    return null;
+  }, []);
 
   const signOutUser = useCallback(async (): Promise<void> => {
     setAuthError(null);
     const activeUid = auth.currentUser?.uid;
     try {
-      await signOut(auth);
+      await auth.signOut();
       resetAllLocalAccountData(activeUid);
       toast.info('Signed out successfully.', { id: 'auth-status' });
     } catch (error) {
-      const mapped = mapFirebaseAuthError(error);
+      const mapped = mapBackendAuthError(error);
       setAuthError(mapped);
       toast.error(mapped, {
         id: 'auth-err',
@@ -1429,6 +1097,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authError,
       clearAuthError,
       signInWithGoogle,
+      signInWithEmail,
+      registerWithEmail,
       signOutUser,
     }),
     [
@@ -1439,11 +1109,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authError,
       clearAuthError,
       signInWithGoogle,
+      signInWithEmail,
+      registerWithEmail,
       signOutUser,
     ]
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {children}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        isSubmitting={isSigningIn}
+        error={authError}
+        onClose={() => setIsAuthModalOpen(false)}
+        onLogin={signInWithEmail}
+        onRegister={registerWithEmail}
+      />
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthContextValue {

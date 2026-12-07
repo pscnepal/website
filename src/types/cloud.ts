@@ -1,5 +1,5 @@
 import type { FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
-import type { User } from 'firebase/auth';
+import type { AppUser } from '../lib/authSession';
 import type {
   FlashcardProgress,
   QuizPlayMode,
@@ -203,13 +203,19 @@ export interface CloudUserWorkspaceBundle {
 // ============================================================================
 
 export interface AuthContextValue {
-  user: User | null;
+  user: AppUser | null;
   isDashboardAdmin: boolean;
   isAuthReady: boolean;
   isSigningIn: boolean;
   authError: string | null;
   clearAuthError: () => void;
-  signInWithGoogle: () => Promise<User | null>;
+  signInWithGoogle: () => Promise<AppUser | null>;
+  signInWithEmail?: (email: string, password: string) => Promise<AppUser | null>;
+  registerWithEmail?: (
+    email: string,
+    password: string,
+    displayName: string
+  ) => Promise<AppUser | null>;
   signOutUser: () => Promise<void>;
 }
 
