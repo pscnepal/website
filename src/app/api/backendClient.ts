@@ -1,7 +1,7 @@
 import { auth } from "../../lib/authSession";
 
 export const BACKEND_API_BASE =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(
+  (import.meta.env?.VITE_API_BASE_URL as string | undefined)?.replace(
     /\/+$/,
     "",
   ) || "/api/v1";
