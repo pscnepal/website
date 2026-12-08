@@ -20,7 +20,6 @@ import {
   upsertWrittenQuestionInFirestore,
 } from './cloudSyncService';
 import { SITE_CONFIG } from '../data/siteConfig';
-import { offlineDbService } from './offlineDbService';
 import { toast } from './toastService';
 import { formatUserFriendlyError } from '../utils/errorHelpers';
 
@@ -98,25 +97,15 @@ export const QUESTION_EVENTS = {
   WRITTEN_CHANGED: 'psc_written_questions_changed',
 } as const;
 
+const questionMemoryStore = new Map<string, unknown>();
+
 function safeRead<T>(key: string): T | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as unknown as T) : null;
-  } catch {
-    return null;
-  }
+  const raw = questionMemoryStore.get(key);
+  return Array.isArray(raw) ? (raw as unknown as T) : null;
 }
 
 function safeWrite<T>(key: string, value: T): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Graceful fallback for storage quota
-  }
+  questionMemoryStore.set(key, value);
 }
 
 let cachedQuizQuestions: QuizQuestion[] | null = null;
@@ -241,7 +230,6 @@ export const questionStorageService = {
     cachedQuizQuestions = cleaned;
     cachedHydratedDecks = null;
     safeWrite(QUIZ_STORAGE_KEY, cleaned);
-    void offlineDbService.putStudyBank('quiz_questions', cleaned);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent(QUESTION_EVENTS.QUIZ_CHANGED, { detail: cleaned })
@@ -256,14 +244,16 @@ export const questionStorageService = {
       if (pendingQuizMutations.size > 0) {
         return;
       }
-      if (typeof window !== 'undefined' && window.localStorage.getItem(QUIZ_STORAGE_KEY)) {
-        window.localStorage.removeItem(QUIZ_STORAGE_KEY);
+      if (questionMemoryStore.has(QUIZ_STORAGE_KEY)) {
+        questionMemoryStore.delete(QUIZ_STORAGE_KEY);
         invalidateQuizCache();
-        window.dispatchEvent(
-          new CustomEvent(QUESTION_EVENTS.QUIZ_CHANGED, {
-            detail: this.loadQuizQuestions(),
-          })
-        );
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent(QUESTION_EVENTS.QUIZ_CHANGED, {
+              detail: this.loadQuizQuestions(),
+            })
+          );
+        }
       }
       return;
     }
@@ -412,9 +402,8 @@ export const questionStorageService = {
     const defaults = ALL_QUIZ_QUESTIONS.map(sanitizeQuizQuestionLanguage);
     cachedQuizQuestions = defaults;
     cachedHydratedDecks = null;
-    void offlineDbService.putStudyBank('quiz_questions', defaults);
+    questionMemoryStore.delete(QUIZ_STORAGE_KEY);
     if (typeof window !== 'undefined') {
-      window.localStorage.removeItem(QUIZ_STORAGE_KEY);
       window.dispatchEvent(
         new CustomEvent(QUESTION_EVENTS.QUIZ_CHANGED, {
           detail: defaults,
@@ -441,8 +430,7 @@ export const questionStorageService = {
   },
 
   hasCustomQuizQuestions(): boolean {
-    if (typeof window === 'undefined') return false;
-    return Boolean(window.localStorage.getItem(QUIZ_STORAGE_KEY));
+    return questionMemoryStore.has(QUIZ_STORAGE_KEY);
   },
 
   async importQuizQuestions(
@@ -535,7 +523,6 @@ export const questionStorageService = {
   saveWrittenQuestions(questions: WrittenQuestion[]): void {
     cachedWrittenQuestions = questions;
     safeWrite(WRITTEN_STORAGE_KEY, questions);
-    void offlineDbService.putStudyBank('written_questions', questions);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent(QUESTION_EVENTS.WRITTEN_CHANGED, { detail: questions })
@@ -550,14 +537,16 @@ export const questionStorageService = {
       if (pendingWrittenMutations.size > 0) {
         return;
       }
-      if (typeof window !== 'undefined' && window.localStorage.getItem(WRITTEN_STORAGE_KEY)) {
-        window.localStorage.removeItem(WRITTEN_STORAGE_KEY);
+      if (questionMemoryStore.has(WRITTEN_STORAGE_KEY)) {
+        questionMemoryStore.delete(WRITTEN_STORAGE_KEY);
         invalidateWrittenCache();
-        window.dispatchEvent(
-          new CustomEvent(QUESTION_EVENTS.WRITTEN_CHANGED, {
-            detail: this.loadWrittenQuestions(),
-          })
-        );
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent(QUESTION_EVENTS.WRITTEN_CHANGED, {
+              detail: this.loadWrittenQuestions(),
+            })
+          );
+        }
       }
       return;
     }
@@ -703,9 +692,8 @@ export const questionStorageService = {
     pendingWrittenMutations.clear();
     const defaults = [...WRITTEN_QUESTIONS];
     cachedWrittenQuestions = defaults;
-    void offlineDbService.putStudyBank('written_questions', defaults);
+    questionMemoryStore.delete(WRITTEN_STORAGE_KEY);
     if (typeof window !== 'undefined') {
-      window.localStorage.removeItem(WRITTEN_STORAGE_KEY);
       window.dispatchEvent(
         new CustomEvent(QUESTION_EVENTS.WRITTEN_CHANGED, {
           detail: defaults,
@@ -732,8 +720,7 @@ export const questionStorageService = {
   },
 
   hasCustomWrittenQuestions(): boolean {
-    if (typeof window === 'undefined') return false;
-    return Boolean(window.localStorage.getItem(WRITTEN_STORAGE_KEY));
+    return questionMemoryStore.has(WRITTEN_STORAGE_KEY);
   },
 
   async importWrittenQuestions(

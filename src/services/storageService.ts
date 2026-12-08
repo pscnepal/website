@@ -30,10 +30,6 @@ import {
   deleteFlaggedQuestionInFirestore,
   upsertFlaggedQuestionInFirestore,
 } from './cloudSyncService';
-import {
-  offlineDbService,
-  type ProgressStoreKey,
-} from './offlineDbService';
 import { toast } from './toastService';
 import {
   formatUserFriendlyError,
@@ -74,23 +70,6 @@ const KEYS = {
   LAST_CLOUD_UID: 'psc_nepal_cloud_owner_uid_v1',
 } as const;
 
-const LEGACY_KEY_FALLBACKS: Record<string, string> = {
-  [KEYS.SETTINGS]: 'page' + 'flow_settings_v2',
-  [KEYS.RECENT_BOOKS]: 'page' + 'flow_recent_books_v1',
-  [KEYS.READING_PROGRESS]: 'page' + 'flow_reading_progress_v1',
-  [KEYS.READING_STATS]: 'page' + 'flow_reading_stats_v1',
-  [KEYS.QUIZ_STATE]: 'page' + 'flow_quiz_state_v2',
-  [KEYS.WRITTEN_STATE]: 'page' + 'flow_written_state_v1',
-  [KEYS.PSC_PREP_STATE]: 'page' + 'flow_psc_prep_v1',
-  [KEYS.CONTACT_INQUIRIES]: 'page' + 'flow_contact_inquiries_v1',
-  [KEYS.REACTIONS]: 'psc_nepal_reactions_v1',
-  [KEYS.FLASHCARD_PROGRESS]: 'psc_flashcards_progress_v2',
-  [KEYS.PYQ_BOOKMARKS]: 'psc_pyq_bookmarks_v1',
-  [KEYS.AFFAIR_BOOKMARKS]: 'psc_affairs_bookmarks_v1',
-  [KEYS.EXAM_CHECKLIST]: 'psc_exam_hall_checklist_v1',
-  [KEYS.WRITTEN_EVALUATIONS]: 'psc_written_evaluations_v2',
-};
-
 function getVerifiedUid(): string | null {
   const currentUser = auth.currentUser;
   if (!currentUser || !currentUser.emailVerified) {
@@ -105,95 +84,31 @@ const DEFAULT_SETTINGS: SettingsState = {
   defaultSoundEnabled: true,
 };
 
+const sessionMemoryStore = new Map<string, unknown>();
+
 function safeReadJson<T>(key: string, fallback: T): T {
-  if (typeof window === 'undefined') return fallback;
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (raw) {
-      return JSON.parse(raw) as T;
-    }
-    const legacyKey = LEGACY_KEY_FALLBACKS[key];
-    if (legacyKey) {
-      const legacyRaw = window.localStorage.getItem(legacyKey);
-      if (legacyRaw) {
-        const parsed = JSON.parse(legacyRaw) as T;
-        window.localStorage.setItem(key, legacyRaw);
-        window.localStorage.removeItem(legacyKey);
-        return parsed;
-      }
-    }
-    return fallback;
-  } catch {
-    return fallback;
-  }
+  const existing = sessionMemoryStore.get(key);
+  return existing !== undefined ? (existing as T) : fallback;
 }
 
-const KEY_TO_IDB_KEY: Partial<Record<string, ProgressStoreKey>> = {
-  [KEYS.SETTINGS]: 'settings',
-  [KEYS.RECENT_BOOKS]: 'recent_books',
-  [KEYS.READING_PROGRESS]: 'reading_progress',
-  [KEYS.READING_STATS]: 'reading_stats',
-  [KEYS.QUIZ_STATE]: 'quiz_state',
-  [KEYS.WRITTEN_STATE]: 'written_state',
-  [KEYS.PSC_PREP_STATE]: 'psc_prep_state',
-  [KEYS.CONTACT_INQUIRIES]: 'contact_inquiries',
-  [KEYS.REACTIONS]: 'reactions',
-  [KEYS.FLAGGED_QUESTIONS]: 'flagged_questions',
-  [KEYS.FLASHCARD_PROGRESS]: 'flashcard_progress',
-  [KEYS.PYQ_BOOKMARKS]: 'pyq_bookmarks',
-  [KEYS.AFFAIR_BOOKMARKS]: 'affair_bookmarks',
-  [KEYS.EXAM_CHECKLIST]: 'exam_checklist',
-  [KEYS.WRITTEN_EVALUATIONS]: 'written_evaluations',
-};
-
 function safeWriteJson<T>(key: string, value: T): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(key, JSON.stringify(value));
-  } catch (err) {
-    if (err instanceof DOMException && err.name === 'QuotaExceededError') {
-      toast.warning(
-        'Browser storage is full. Progress is still cached in IndexedDB.',
-        { id: 'local-storage-quota', title: 'Local Storage Limit Reached' }
-      );
-    }
-  }
-
-  const idbKey = KEY_TO_IDB_KEY[key];
-  if (idbKey) {
-    void offlineDbService.putProgressRecord(idbKey, value);
-  }
+  sessionMemoryStore.set(key, value);
 }
 
 export const STORAGE_KEYS = KEYS;
 
 export const storageService = {
   getLastCloudUid(): string | null {
-    if (typeof window === 'undefined') return null;
-    try {
-      const raw = window.localStorage.getItem(KEYS.LAST_CLOUD_UID);
-      return raw && raw.trim() ? raw.trim() : null;
-    } catch {
-      return null;
-    }
+    const raw = sessionMemoryStore.get(KEYS.LAST_CLOUD_UID);
+    return typeof raw === 'string' && raw.trim() ? raw.trim() : null;
   },
 
   setLastCloudUid(uid: string): void {
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.setItem(KEYS.LAST_CLOUD_UID, uid);
-    } catch {
-      // Ignore storage restrictions
-    }
+    sessionMemoryStore.set(KEYS.LAST_CLOUD_UID, uid);
   },
 
   clearLastCloudUid(): void {
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.removeItem(KEYS.LAST_CLOUD_UID);
-    } catch {
-      // Ignore storage restrictions
-    }
+    sessionMemoryStore.delete(KEYS.LAST_CLOUD_UID);
   },
 
   loadSettings(): SettingsState {
@@ -386,17 +301,7 @@ export const storageService = {
   },
 
   clearContactInquiries(): void {
-    if (typeof window === 'undefined') return;
-    try {
-      window.localStorage.removeItem(KEYS.CONTACT_INQUIRIES);
-      const legacyKey = LEGACY_KEY_FALLBACKS[KEYS.CONTACT_INQUIRIES];
-      if (legacyKey) {
-        window.localStorage.removeItem(legacyKey);
-      }
-    } catch {
-      // Ignore private-mode storage errors
-    }
-    void offlineDbService.deleteProgressRecord('contact_inquiries');
+    sessionMemoryStore.delete(KEYS.CONTACT_INQUIRIES);
   },
 
   loadFlashcardProgress(): Record<string, FlashcardProgress> {
@@ -519,44 +424,6 @@ export const storageService = {
       saved && typeof saved.itemViews === 'object' && saved.itemViews !== null
         ? { ...saved.itemViews }
         : {};
-
-    // One-time migration of legacy Current Affairs localStorage likes/dislikes
-    if (typeof window !== 'undefined') {
-      try {
-        let migrated = false;
-        const legacyLikesRaw = window.localStorage.getItem('psc_affairs_likes_v1');
-        if (legacyLikesRaw) {
-          const legacyLikes = JSON.parse(legacyLikesRaw) as Record<string, boolean>;
-          if (legacyLikes && typeof legacyLikes === 'object') {
-            for (const [id, active] of Object.entries(legacyLikes)) {
-              if (active && !userReactions[id]) {
-                userReactions[id] = 'like';
-              }
-            }
-          }
-          window.localStorage.removeItem('psc_affairs_likes_v1');
-          migrated = true;
-        }
-        const legacyDislikesRaw = window.localStorage.getItem('psc_affairs_dislikes_v1');
-        if (legacyDislikesRaw) {
-          const legacyDislikes = JSON.parse(legacyDislikesRaw) as Record<string, boolean>;
-          if (legacyDislikes && typeof legacyDislikes === 'object') {
-            for (const [id, active] of Object.entries(legacyDislikes)) {
-              if (active && !userReactions[id]) {
-                userReactions[id] = 'dislike';
-              }
-            }
-          }
-          window.localStorage.removeItem('psc_affairs_dislikes_v1');
-          migrated = true;
-        }
-        if (migrated) {
-          safeWriteJson(KEYS.REACTIONS, { userReactions, itemViews });
-        }
-      } catch {
-        // Ignore malformed legacy reaction storage
-      }
-    }
 
     return {
       userReactions,

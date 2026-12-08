@@ -12,7 +12,6 @@ import {
   upsertReadingMaterialInFirestore,
 } from './cloudSyncService';
 import { SITE_CONFIG } from '../data/siteConfig';
-import { offlineDbService } from './offlineDbService';
 import { toast } from './toastService';
 import { formatUserFriendlyError } from '../utils/errorHelpers';
 
@@ -69,58 +68,14 @@ function cloneSeedCategories(): ReadingMaterialCategory[] {
   }));
 }
 
+let customCategoriesMemory: ReadingMaterialCategory[] | null = null;
+
 function safeReadCategories(): ReadingMaterialCategory[] | null {
-  if (typeof window === 'undefined') return null;
-  try {
-    const raw = window.localStorage.getItem(MATERIALS_STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return null;
-    return parsed
-      .filter(
-        (cat): cat is ReadingMaterialCategory =>
-          Boolean(cat && typeof cat.id === 'string' && Array.isArray(cat.items))
-      )
-      .map((cat) => ({
-        id: String(cat.id),
-        name: String(cat.name || cat.id),
-        subtitle: String(cat.subtitle || 'Curated Study Documents & PDFs'),
-        description: String(
-          cat.description || 'Admin-curated Nepal PSC reading material collection.'
-        ),
-        items: cat.items
-          .filter(
-            (it): it is ReadingMaterialItem =>
-              Boolean(it && typeof it.id === 'string' && typeof it.path === 'string')
-          )
-          .map((it) => ({
-            id: String(it.id),
-            title: String(it.title || 'Untitled Material'),
-            authority: String(it.authority || 'Public Service Commission, Nepal'),
-            codeOrEdition: String(it.codeOrEdition || 'Official Release'),
-            pages: Math.min(5000, Math.max(1, Math.round(Number(it.pages) || 1))),
-            path: String(it.path),
-            description: String(it.description || ''),
-            ...(typeof it.externalSourceUrl === 'string' && it.externalSourceUrl.trim()
-              ? { externalSourceUrl: it.externalSourceUrl.trim() }
-              : {}),
-          })),
-      }));
-  } catch {
-    return null;
-  }
+  return customCategoriesMemory;
 }
 
 function safeWriteCategories(categories: ReadingMaterialCategory[]): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(
-      MATERIALS_STORAGE_KEY,
-      JSON.stringify(categories)
-    );
-  } catch {
-    // Graceful fallback if storage quota exceeded
-  }
+  customCategoriesMemory = categories;
 }
 
 function resolveCategoryMeta(
@@ -229,7 +184,6 @@ export const materialStorageService = {
     cachedCategories = categories;
     cachedFlatMaterials = null;
     safeWriteCategories(categories);
-    void offlineDbService.putStudyBank('material_categories', categories);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(
         new CustomEvent(MATERIAL_EVENTS.CHANGED, { detail: categories })
@@ -244,17 +198,16 @@ export const materialStorageService = {
       if (pendingMaterialMutations.size > 0) {
         return;
       }
-      if (
-        typeof window !== 'undefined' &&
-        window.localStorage.getItem(MATERIALS_STORAGE_KEY)
-      ) {
-        window.localStorage.removeItem(MATERIALS_STORAGE_KEY);
+      if (customCategoriesMemory !== null) {
+        customCategoriesMemory = null;
         invalidateMaterialCache();
-        window.dispatchEvent(
-          new CustomEvent(MATERIAL_EVENTS.CHANGED, {
-            detail: this.loadMaterialCategories(),
-          })
-        );
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(
+            new CustomEvent(MATERIAL_EVENTS.CHANGED, {
+              detail: this.loadMaterialCategories(),
+            })
+          );
+        }
       }
       return;
     }
@@ -637,9 +590,8 @@ export const materialStorageService = {
     const defaults = cloneSeedCategories();
     cachedCategories = defaults;
     cachedFlatMaterials = null;
-    void offlineDbService.putStudyBank('material_categories', defaults);
+    customCategoriesMemory = null;
     if (typeof window !== 'undefined') {
-      window.localStorage.removeItem(MATERIALS_STORAGE_KEY);
       window.dispatchEvent(
         new CustomEvent(MATERIAL_EVENTS.CHANGED, {
           detail: defaults,
@@ -666,7 +618,6 @@ export const materialStorageService = {
   },
 
   hasCustomMaterials(): boolean {
-    if (typeof window === 'undefined') return false;
-    return Boolean(window.localStorage.getItem(MATERIALS_STORAGE_KEY));
+    return customCategoriesMemory !== null;
   },
 };

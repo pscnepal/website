@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import {
   BarChart3,
   BookOpen,
@@ -13,10 +13,6 @@ import {
   removeRecentBook,
   setCurrentBook,
 } from '../../features/library/librarySlice';
-import {
-  OFFLINE_CACHE_EVENTS,
-  offlineDbService,
-} from '../../services/offlineDbService';
 import {
   getLocalPdfSessionEntry,
   registerLocalPdfFile,
@@ -38,23 +34,7 @@ export function RecentBooks({ showEmptyState = false }: RecentBooksProps) {
   const relinkInputRef = useRef<HTMLInputElement | null>(null);
   const pendingBookRef = useRef<RecentBookEntry | null>(null);
   const [statsBook, setStatsBook] = useState<RecentBookEntry | null>(null);
-  const [cachedPdfIds, setCachedPdfIds] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    let active = true;
-    const refreshCached = () => {
-      void offlineDbService.listCachedPdfSummaries().then((items) => {
-        if (!active) return;
-        setCachedPdfIds(new Set(items.map((item) => item.id)));
-      });
-    };
-    refreshCached();
-    window.addEventListener(OFFLINE_CACHE_EVENTS.CHANGED, refreshCached);
-    return () => {
-      active = false;
-      window.removeEventListener(OFFLINE_CACHE_EVENTS.CHANGED, refreshCached);
-    };
-  }, []);
+  const cachedPdfIds = new Set<string>();
 
   if (recentBooks.length === 0) {
     if (!showEmptyState) {

@@ -21,12 +21,6 @@ createRoot(document.getElementById('root')!).render(
 );
 
 const runDeferredStartup = () => {
-  // Hydrate missing localStorage progress & seed study banks in IndexedDB without blocking first paint
-  void import('./services/offlineHydrationService.ts').then(
-    ({ initializeOfflineStorageHydration }) =>
-      initializeOfflineStorageHydration(store)
-  );
-
   // Register PWA Service Worker with automatic updates & offline-ready toast
   if (typeof window !== 'undefined' && 'serviceWorker' in navigator) {
     void import('virtual:pwa-register').then(({ registerSW }) => {

@@ -20,7 +20,6 @@ import {
   QUESTION_EVENTS,
   questionStorageService,
 } from '../../services/questionStorageService';
-import { offlineDbService } from '../../services/offlineDbService';
 import { toast } from '../../services/toastService';
 import type {
   DailyQuizLanguageMode,
@@ -34,8 +33,6 @@ import type {
 import { formatUserFriendlyError } from '../../utils/errorHelpers';
 import { resolveSampleUrl } from '../../utils/urlHelpers';
 import { ActionButton } from '../common/ActionButton';
-
-const DAILY_QUIZ_STORAGE_KEY = 'psc_nepal_daily_quiz_v1';
 
 function getLocalDateKey(date = new Date()): string {
   const year = date.getFullYear();
@@ -119,6 +116,8 @@ function isCurrentAffairsMcq(q: QuizQuestion): boolean {
   );
 }
 
+let dailyQuizMemoryState: DailyQuizPersistedState | null = null;
+
 function readDailyState(todayKey: string): DailyQuizPersistedState {
   const empty: DailyQuizPersistedState = {
     dateKey: todayKey,
@@ -127,46 +126,14 @@ function readDailyState(todayKey: string): DailyQuizPersistedState {
     revealedIds: {},
     savedRotations: {},
   };
-  if (typeof window === 'undefined') return empty;
-  try {
-    const raw = window.localStorage.getItem(DAILY_QUIZ_STORAGE_KEY);
-    if (!raw) return empty;
-    const parsed = JSON.parse(raw) as Partial<DailyQuizPersistedState>;
-    if (!parsed || parsed.dateKey !== todayKey) {
-      return empty;
-    }
-    return {
-      dateKey: todayKey,
-      rotationOffset:
-        typeof parsed.rotationOffset === 'number' && parsed.rotationOffset >= 0
-          ? Math.floor(parsed.rotationOffset)
-          : 0,
-      selectedAnswers:
-        parsed.selectedAnswers && typeof parsed.selectedAnswers === 'object'
-          ? parsed.selectedAnswers
-          : {},
-      revealedIds:
-        parsed.revealedIds && typeof parsed.revealedIds === 'object'
-          ? parsed.revealedIds
-          : {},
-      savedRotations:
-        parsed.savedRotations && typeof parsed.savedRotations === 'object'
-          ? parsed.savedRotations
-          : {},
-    };
-  } catch {
+  if (!dailyQuizMemoryState || dailyQuizMemoryState.dateKey !== todayKey) {
     return empty;
   }
+  return dailyQuizMemoryState;
 }
 
 function writeDailyState(state: DailyQuizPersistedState): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(DAILY_QUIZ_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Graceful no-op under storage restrictions
-  }
-  void offlineDbService.putProgressRecord('daily_quiz', state);
+  dailyQuizMemoryState = state;
 }
 
 function computeDailyStreak(attempts: QuizAttemptRecord[], todayKey: string): number {
